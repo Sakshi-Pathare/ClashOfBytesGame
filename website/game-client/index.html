@@ -603,24 +603,27 @@
         <div class="auth-card p1">
           <div>
             <div class="auth-card-title">&#128100; PLAYER 1 (P1 - LEFT)</div>
-            <div id="p1AuthStatus" class="auth-status-line pending">&#9675; Not Signed In (or enter credentials below)</div>
+            <div id="p1AuthStatus" class="auth-status-line pending">&#9675; Not Signed In &mdash; Sign In or Register to continue</div>
 
             <div class="field-group">
               <label class="field-label" for="p1NameInput">FIGHTER NAME / USERNAME:</label>
-              <input id="p1NameInput" class="field-input" type="text" value="roti" placeholder="Enter Player 1 username">
+              <input id="p1NameInput" class="field-input" type="text" placeholder="Enter Player 1 username">
             </div>
             <div class="field-group">
               <label class="field-label" for="p1EmailInput">EMAIL ADDRESS:</label>
-              <input id="p1EmailInput" class="field-input" type="email" value="roti@gmail.com" placeholder="player1@example.com">
+              <input id="p1EmailInput" class="field-input" type="email" placeholder="player1@example.com">
             </div>
             <div class="field-group">
-              <label class="field-label" for="p1PassInput">SUPABASE PASSWORD (MIN 6 CHARACTERS):</label>
-              <input id="p1PassInput" class="field-input" type="password" placeholder="Enter password">
+              <label class="field-label" for="p1PassInput">PASSWORD (MIN 6 CHARACTERS):</label>
+              <input id="p1PassInput" class="field-input" type="password" placeholder="Enter password (min 6 chars)">
             </div>
 
             <div class="auth-btn-row">
               <button type="button" class="btn btn-cyan" onclick="handleAuthAction(1, 'login')">Sign In P1</button>
               <button type="button" class="btn btn-dark" onclick="handleAuthAction(1, 'register')">Register P1</button>
+            </div>
+            <div id="p1SignOutRow" style="display: none; margin-top: 8px; text-align: right;">
+              <button type="button" class="btn btn-outline-pink btn-sm" onclick="signOutPlayer(1)">Sign Out P1</button>
             </div>
             <div id="p1AuthMsg" class="auth-msg"></div>
           </div>
@@ -630,24 +633,27 @@
         <div class="auth-card p2">
           <div>
             <div class="auth-card-title">&#128100; PLAYER 2 (P2 - RIGHT)</div>
-            <div id="p2AuthStatus" class="auth-status-line pending">&#9675; Not Signed In (or enter credentials below)</div>
+            <div id="p2AuthStatus" class="auth-status-line pending">&#9675; Not Signed In &mdash; Sign In or Register to continue</div>
 
             <div class="field-group">
               <label class="field-label" for="p2NameInput">FIGHTER NAME / USERNAME:</label>
-              <input id="p2NameInput" class="field-input" type="text" value="Atharva" placeholder="Enter Player 2 username">
+              <input id="p2NameInput" class="field-input" type="text" placeholder="Enter Player 2 username">
             </div>
             <div class="field-group">
               <label class="field-label" for="p2EmailInput">EMAIL ADDRESS:</label>
-              <input id="p2EmailInput" class="field-input" type="email" value="atharva@clashofbytes.com" placeholder="player2@example.com">
+              <input id="p2EmailInput" class="field-input" type="email" placeholder="player2@example.com">
             </div>
             <div class="field-group">
-              <label class="field-label" for="p2PassInput">SUPABASE PASSWORD (MIN 6 CHARACTERS):</label>
-              <input id="p2PassInput" class="field-input" type="password" placeholder="Enter password">
+              <label class="field-label" for="p2PassInput">PASSWORD (MIN 6 CHARACTERS):</label>
+              <input id="p2PassInput" class="field-input" type="password" placeholder="Enter password (min 6 chars)">
             </div>
 
             <div class="auth-btn-row">
               <button type="button" class="btn btn-magenta" onclick="handleAuthAction(2, 'login')">Sign In P2</button>
               <button type="button" class="btn btn-dark" onclick="handleAuthAction(2, 'register')">Register P2</button>
+            </div>
+            <div id="p2SignOutRow" style="display: none; margin-top: 8px; text-align: right;">
+              <button type="button" class="btn btn-outline-pink btn-sm" onclick="signOutPlayer(2)">Sign Out P2</button>
             </div>
             <div id="p2AuthMsg" class="auth-msg"></div>
           </div>
@@ -655,18 +661,15 @@
       </div>
 
       <div class="auth-footer">
-        <div id="authReadyLabel" class="auth-ready-line">
-          Ready. Sign in above or enter with current Player 1 &amp; Player 2 profiles.
+        <div id="authReadyLabel" class="auth-ready-line" style="color: var(--accent-gold);">
+          Both Player 1 and Player 2 must Sign In or Register before entering the arena.
         </div>
         <div>
-          <button type="button" class="btn btn-red-gold" onclick="enterLauncherWithBothPlayers()">
-            &#9876; ENTER CLASH OF BYTES ARENA WITH BOTH PLAYERS
+          <button id="btnEnterArenaAuth" type="button" class="btn btn-red-gold" disabled style="opacity: 0.45; cursor: not-allowed;" onclick="enterLauncherWithBothPlayers()">
+            &#128274; SIGN IN / REGISTER BOTH PLAYERS TO ENTER ARENA
           </button>
         </div>
-        <div class="auth-bottom-actions">
-          <button type="button" class="btn btn-outline-green" onclick="playDemoOfflineMode()">
-            Play Demo / Offline Mode (2-Player)
-          </button>
+        <div class="auth-bottom-actions" style="grid-template-columns: 1fr;">
           <button type="button" class="btn btn-outline-gold" onclick="openModal('modal-supabase')">
             Supabase Setup &amp; Config
           </button>
@@ -738,9 +741,9 @@
           <div class="tile-desc">High-speed Java Collections ArrayDeque combat simulation &amp; log</div>
         </button>
 
-        <button type="button" class="arcade-tile tile-slate" onclick="showScreen('auth')">
+        <button type="button" class="arcade-tile tile-slate" onclick="exitAndResetAuth()">
           <div class="tile-title">&#128682; EXIT GAME</div>
-          <div class="tile-desc">Exit Clash of Bytes Arcade Launcher</div>
+          <div class="tile-desc">Sign out and return to Dual Auth Portal</div>
         </button>
       </div>
     </main>
@@ -1236,8 +1239,8 @@
     let characters = [...FIGHTER_METADATA];
     let p1Char = characters[0]; // Ironclad Warrior
     let p2Char = characters[2]; // Shadow Ninja
-    let p1User = { id: 'local-p1', userId: 1, username: 'roti', email: 'roti@gmail.com', wins: 0, losses: 0 };
-    let p2User = { id: 'local-p2', userId: 2, username: 'Atharva', email: 'atharva@clashofbytes.com', wins: 0, losses: 0 };
+    let p1User = null;
+    let p2User = null;
     let p1Token = null;
     let p2Token = null;
     let supabaseP1 = null;
@@ -1249,14 +1252,54 @@
     let activeArenaOptions = { arenaTheme: 'MANSION', totalRounds: 3, roundSeconds: 60, tutorialMode: false };
     let cachedMatchHistory = [];
 
+    function isBothAuthenticated() {
+      return Boolean(p1User && p2User && p1Token && p2Token);
+    }
+
+    function requireBothAuthenticated() {
+      if (isBothAuthenticated()) return true;
+      showScreen('auth');
+      if (!p1Token) setAuthMsg(1, 'Player 1 must Sign In or Register before entering the arena.', true);
+      if (!p2Token) setAuthMsg(2, 'Player 2 must Sign In or Register before entering the arena.', true);
+      return false;
+    }
+
+    function updateAuthGateUI() {
+      const btn = document.getElementById('btnEnterArenaAuth');
+      const lbl = document.getElementById('authReadyLabel');
+      if (!btn || !lbl) return;
+      if (isBothAuthenticated()) {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+        btn.style.cursor = 'pointer';
+        btn.innerHTML = '&#9876; ENTER CLASH OF BYTES ARENA WITH BOTH PLAYERS';
+        lbl.style.color = 'var(--accent-green)';
+        lbl.innerText = `Authenticated! Ready to enter arena: ${p1User.username} (P1) vs ${p2User.username} (P2).`;
+      } else {
+        btn.disabled = true;
+        btn.style.opacity = '0.45';
+        btn.style.cursor = 'not-allowed';
+        btn.innerHTML = '&#128274; SIGN IN / REGISTER BOTH PLAYERS TO ENTER ARENA';
+        lbl.style.color = 'var(--accent-gold)';
+        const p1State = p1Token ? `P1 (${p1User.username}) OK` : 'P1 needs Sign In/Register';
+        const p2State = p2Token ? `P2 (${p2User.username}) OK` : 'P2 needs Sign In/Register';
+        lbl.innerText = `Authentication Required: ${p1State} | ${p2State}`;
+      }
+    }
+
     window.showScreen = function(name) {
+      if ((name === 'launcher' || name === 'arena') && !isBothAuthenticated()) {
+        name = 'auth';
+        if (!p1Token) setAuthMsg(1, 'Authentication required: Sign In or Register P1 first.', true);
+        if (!p2Token) setAuthMsg(2, 'Authentication required: Sign In or Register P2 first.', true);
+      }
       document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
       const target = document.getElementById('screen-' + name);
       if (target) target.classList.add('active');
       if (name !== 'arena' && gameEngine) {
         gameEngine.stop();
       }
-      if (name === 'launcher') {
+      if (name === 'launcher' && isBothAuthenticated()) {
         refreshLauncherHeader();
       }
     };
@@ -1326,6 +1369,7 @@
     }
 
     function refreshLauncherHeader() {
+      if (!p1User || !p2User) return;
       const r1 = computeRecordForUser(p1User.username);
       const r2 = computeRecordForUser(p2User.username);
       document.getElementById('launcherP1Record').innerText = `P1: ${p1User.username} [${r1.wins}W ${r1.losses}L]`;
@@ -1425,22 +1469,35 @@
 
       const accounts = getLocalAccounts();
       if (action === 'register') {
+        if (accounts[key]) {
+          setAuthMsg(playerNum, `Email "${email}" is already registered! Click Sign In P${playerNum} instead.`, true);
+          return;
+        }
+        const duplicateUsername = Object.values(accounts).some((acc) => acc.username.toLowerCase() === uname.toLowerCase());
+        if (duplicateUsername) {
+          setAuthMsg(playerNum, `Username "${uname}" is already taken! Choose another username or Sign In.`, true);
+          return;
+        }
         accounts[key] = { id: `local-${key}`, username: uname, email, password: pass };
         try { localStorage.setItem('cob_local_accounts', JSON.stringify(accounts)); } catch {}
-        applySignedInUser(playerNum, accounts[key].id, uname, email, `local_p${playerNum}_${Date.now()}`, 'Registered (Local)');
-        if (reasonNote) setAuthMsg(playerNum, `${reasonNote} Registered & signed in locally as ${uname}.`, false);
+        applySignedInUser(playerNum, accounts[key].id, uname, email, `local_p${playerNum}_${Date.now()}`, 'Registered & Signed In');
+        if (reasonNote) setAuthMsg(playerNum, `${reasonNote} Registered & signed in as ${uname}.`, false);
         return;
       }
 
-      if (accounts[key] && accounts[key].password !== pass) {
-        setAuthMsg(playerNum, 'Incorrect password for local profile.', true);
+      // Sign In requires an existing registered account & matching password
+      const existing = accounts[key];
+      if (!existing) {
+        setAuthMsg(playerNum, `Account not found for "${email}". Please register first using Register P${playerNum}!`, true);
+        return;
+      }
+      if (existing.password !== pass) {
+        setAuthMsg(playerNum, 'Incorrect password. Sign in rejected.', true);
         return;
       }
 
-      const resolvedName = accounts[key]?.username || uname;
-      const resolvedId = accounts[key]?.id || `local-${key}`;
-      applySignedInUser(playerNum, resolvedId, resolvedName, email, `local_p${playerNum}_${Date.now()}`, 'Signed In (Local)');
-      if (reasonNote) setAuthMsg(playerNum, `${reasonNote} Signed in locally as ${resolvedName}.`, false);
+      applySignedInUser(playerNum, existing.id, existing.username, email, `local_p${playerNum}_${Date.now()}`, 'Signed In');
+      if (reasonNote) setAuthMsg(playerNum, `${reasonNote} Signed in as ${existing.username}.`, false);
     }
 
     window.handleAuthAction = async function(playerNum, action) {
@@ -1450,8 +1507,16 @@
       const otherUser = playerNum === 1 ? p2User : p1User;
       const otherToken = playerNum === 1 ? p2Token : p1Token;
 
-      if (!uname || !email || pass.length < 6) {
-        setAuthMsg(playerNum, 'Enter username, valid email, and password (min 6 characters).', true);
+      if (!email || !email.includes('@') || !email.includes('.')) {
+        setAuthMsg(playerNum, 'Please enter a valid email address.', true);
+        return;
+      }
+      if (action === 'register' && !uname) {
+        setAuthMsg(playerNum, 'Please enter a fighter username to register.', true);
+        return;
+      }
+      if (!pass || pass.length < 6) {
+        setAuthMsg(playerNum, 'Password must be at least 6 characters.', true);
         return;
       }
 
@@ -1465,7 +1530,11 @@
               options: { data: { username: uname } }
             });
             if (error) return setAuthMsg(playerNum, error.message, true);
-            if (data.session) {
+            if (data.session && data.user) {
+              if (otherToken && otherUser && (otherUser.id === data.user.id || otherUser.email.toLowerCase() === email.toLowerCase())) {
+                await client.auth.signOut();
+                return setAuthMsg(playerNum, 'Player 1 and Player 2 cannot use the same account!', true);
+              }
               applySignedInUser(playerNum, data.user.id, uname, email, data.session.access_token, 'Registered & Signed In');
             } else {
               setAuthMsg(playerNum, `Verification email sent to ${email}. Confirm link in inbox, then click Sign In P${playerNum}.`, false);
@@ -1473,23 +1542,26 @@
           } else {
             const { data, error } = await client.auth.signInWithPassword({ email, password: pass });
             if (error) return setAuthMsg(playerNum, error.message, true);
+            if (!data.session || !data.user) {
+              return setAuthMsg(playerNum, 'Sign in did not return an active session.', true);
+            }
             if (otherToken && otherUser && (otherUser.id === data.user.id || otherUser.email.toLowerCase() === email.toLowerCase())) {
               await client.auth.signOut();
               return setAuthMsg(playerNum, 'Player 1 and Player 2 cannot use the same account!', true);
             }
-            const resolvedName = data.user.user_metadata?.username || uname;
+            const resolvedName = data.user.user_metadata?.username || uname || email.split('@')[0];
             applySignedInUser(playerNum, data.user.id, resolvedName, email, data.session.access_token, 'Signed In (Supabase)');
           }
         } catch (err) {
           const msg = (err?.message || '').toLowerCase();
           if (msg.includes('fetch') || msg.includes('network') || msg.includes('abort')) {
-            handleLocalAuthFallback(playerNum, action, uname, email, pass, 'Cloud Supabase unreachable —');
+            handleLocalAuthFallback(playerNum, action, uname || email.split('@')[0], email, pass, 'Cloud Supabase unreachable —');
           } else {
             setAuthMsg(playerNum, 'Auth error: ' + err.message, true);
           }
         }
       } else {
-        handleLocalAuthFallback(playerNum, action, uname, email, pass);
+        handleLocalAuthFallback(playerNum, action, uname || email.split('@')[0], email, pass);
       }
     };
 
@@ -1505,31 +1577,44 @@
       const st = document.getElementById(`p${playerNum}AuthStatus`);
       st.className = 'auth-status-line';
       st.innerText = `Active: ${username} [${badgeLabel}]`;
+      document.getElementById(`p${playerNum}SignOutRow`).style.display = 'block';
       setAuthMsg(playerNum, `Authenticated as ${username}.`, false);
-      document.getElementById('authReadyLabel').innerText = `Ready. Both Player 1 (${p1User.username}) and Player 2 (${p2User.username}) are configured.`;
+      updateAuthGateUI();
     }
 
-    window.enterLauncherWithBothPlayers = function() {
-      const u1 = document.getElementById('p1NameInput').value.trim() || 'Player 1';
-      const e1 = document.getElementById('p1EmailInput').value.trim() || 'p1@clashofbytes.io';
-      const u2 = document.getElementById('p2NameInput').value.trim() || 'Player 2';
-      const e2 = document.getElementById('p2EmailInput').value.trim() || 'p2@clashofbytes.io';
-      if (u1.toLowerCase() === u2.toLowerCase()) {
-        setAuthMsg(2, 'Player 1 and Player 2 must have different fighter names!', true);
-        return;
+    window.signOutPlayer = function(playerNum) {
+      if (playerNum === 1) {
+        if (supabaseP1) try { supabaseP1.auth.signOut(); } catch {}
+        p1User = null;
+        p1Token = null;
+      } else {
+        if (supabaseP2) try { supabaseP2.auth.signOut(); } catch {}
+        p2User = null;
+        p2Token = null;
       }
-      if (!p1Token) p1User = { id: 'local-p1', userId: 1, username: u1, email: e1 };
-      if (!p2Token) p2User = { id: 'local-p2', userId: 2, username: u2, email: e2 };
-      showScreen('launcher');
+      const st = document.getElementById(`p${playerNum}AuthStatus`);
+      st.className = 'auth-status-line pending';
+      st.innerHTML = '&#9675; Not Signed In &mdash; Sign In or Register to continue';
+      document.getElementById(`p${playerNum}SignOutRow`).style.display = 'none';
+      const box = document.getElementById(`p${playerNum}AuthMsg`);
+      box.className = 'auth-msg';
+      box.innerText = '';
+      updateAuthGateUI();
     };
 
-    window.playDemoOfflineMode = function() {
-      p1User = { id: 'guest-p1', userId: 1, username: document.getElementById('p1NameInput').value.trim() || 'roti', email: 'demo1@local' };
-      p2User = { id: 'guest-p2', userId: 2, username: document.getElementById('p2NameInput').value.trim() || 'Atharva', email: 'demo2@local' };
-      p1Token = 'guest_p1_token';
-      p2Token = 'guest_p2_token';
+    window.exitAndResetAuth = function() {
+      signOutPlayer(1);
+      signOutPlayer(2);
+      showScreen('auth');
+    };
+
+    window.enterLauncherWithBothPlayers = function() {
+      if (!requireBothAuthenticated()) return;
+      if (p1User.username.toLowerCase() === p2User.username.toLowerCase() || p1User.email.toLowerCase() === p2User.email.toLowerCase()) {
+        setAuthMsg(2, 'Player 1 and Player 2 must be two different authenticated accounts!', true);
+        return;
+      }
       showScreen('launcher');
-      document.getElementById('launcherStatusBar').innerText = `Offline Demo Mode active: P1 (${p1User.username}) vs P2 (${p2User.username}).`;
     };
 
     window.syncCloudRecords = async function() {
@@ -1642,6 +1727,7 @@
     };
 
     window.openCharacterSelectDialog = function() {
+      if (!requireBothAuthenticated()) return;
       const r1 = computeRecordForUser(p1User.username);
       const r2 = computeRecordForUser(p2User.username);
       document.getElementById('selectP1UserLabel').innerText = `P1: ${p1User.username} [${r1.wins}W ${r1.losses}L]`;
@@ -1652,6 +1738,7 @@
 
     // BATTLE ARENA LAUNCHER (SCREEN 4)
     window.startConfiguredBattle = function() {
+      if (!requireBothAuthenticated()) return;
       if (!validateMatchConfig()) return;
       const arenaTheme = document.getElementById('arenaSelect').value;
       const totalRounds = Number(document.getElementById('roundsSelect').value);
@@ -1663,11 +1750,13 @@
     };
 
     window.launchPracticeDojo = function() {
+      if (!requireBothAuthenticated()) return;
       activeArenaOptions = { arenaTheme: 'DOJO', totalRounds: 3, roundSeconds: 999, tutorialMode: true };
       launchBattleArena();
     };
 
     function launchBattleArena() {
+      if (!requireBothAuthenticated()) return;
       showScreen('arena');
       const canvas = document.getElementById('gameCanvas');
       if (gameEngine) gameEngine.stop();
@@ -1980,6 +2069,7 @@
     };
 
     window.openSimulateModal = function() {
+      if (!requireBothAuthenticated()) return;
       openModal('modal-simulate');
       const out = document.getElementById('simulateLogOutput');
       const queue = [
@@ -2052,6 +2142,7 @@
     };
 
     // Init
+    updateAuthGateUI();
     initSupabase();
     populateFighterDropdowns('');
   </script>
