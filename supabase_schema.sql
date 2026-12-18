@@ -73,6 +73,11 @@ ALTER TABLE public.match_history ADD COLUMN IF NOT EXISTS player_1 TEXT;
 ALTER TABLE public.match_history ADD COLUMN IF NOT EXISTS player_2 TEXT;
 ALTER TABLE public.match_history ADD COLUMN IF NOT EXISTS score TEXT;
 ALTER TABLE public.match_history ADD COLUMN IF NOT EXISTS outcome TEXT;
+ALTER TABLE public.match_history ADD COLUMN IF NOT EXISTS p1_score INTEGER DEFAULT 0;
+ALTER TABLE public.match_history ADD COLUMN IF NOT EXISTS p2_score INTEGER DEFAULT 0;
+ALTER TABLE public.match_history ADD COLUMN IF NOT EXISTS duration_seconds INTEGER DEFAULT 75;
+ALTER TABLE public.match_history ADD COLUMN IF NOT EXISTS arena_theme TEXT DEFAULT 'MANSION';
+ALTER TABLE public.match_history ADD COLUMN IF NOT EXISTS total_rounds INTEGER DEFAULT 3;
 
 -- Backfill any existing rows so they show up cleanly in the table editor
 UPDATE public.match_history
@@ -102,9 +107,10 @@ CREATE POLICY "Public full access to match_history"
     USING (true)
     WITH CHECK (true);
 
--- 7. PERFORMANCE INDEXES
+-- 7. PERFORMANCE INDEXES (Permanent History + Fast Date Range Queries)
 CREATE INDEX IF NOT EXISTS idx_profiles_username ON public.profiles(username);
 CREATE INDEX IF NOT EXISTS idx_match_history_player ON public.match_history(player_name);
+CREATE INDEX IF NOT EXISTS idx_match_history_p1_p2 ON public.match_history(player_1, player_2);
 CREATE INDEX IF NOT EXISTS idx_match_history_played_at ON public.match_history(played_at DESC);
 
 -- 8. AUTOMATIC STATS TRIGGER: Auto-updates 'profiles' (wins, losses, matches) when match is recorded
@@ -127,6 +133,62 @@ DROP TRIGGER IF EXISTS on_match_history_inserted ON public.match_history;
 CREATE TRIGGER on_match_history_inserted
     AFTER INSERT ON public.match_history
     FOR EACH ROW EXECUTE PROCEDURE public.update_profile_stats_on_match();
+
+-- 9. DATE-RANGE STANDINGS FUNCTION & VIEW (Preserves All Dates, Recent First)
+CREATE OR REPLACE FUNCTION public.get_standings_by_date_range(
+    from_ts TIMESTAMPTZ DEFAULT NULL,
+    to_ts TIMESTAMPTZ DEFAULT NULL
+)
+RETURNS TABLE (
+    username TEXT,
+    matches BIGINT,
+    wins BIGINT,
+    losses BIGINT,
+    win_rate NUMERIC,
+    total_score BIGINT
+) AS $$
+BEGIN
+    RETURN QUERY
+    WITH scoped AS (
+        SELECT *
+        FROM public.match_history mh
+        WHERE (from_ts IS NULL OR mh.played_at >= from_ts)
+          AND (to_ts IS NULL OR mh.played_at <= to_ts)
+    ),
+    participants AS (
+        SELECT
+            s.player_1 AS uname,
+            CASE WHEN s.winner = s.player_1 THEN 1 ELSE 0 END AS is_win,
+            CASE WHEN s.winner <> s.player_1 THEN 1 ELSE 0 END AS is_loss,
+            COALESCE(s.p1_score, 0)::BIGINT AS pts
+        FROM scoped s
+        WHERE s.player_1 IS NOT NULL
+        UNION ALL
+        SELECT
+            s.player_2 AS uname,
+            CASE WHEN s.winner = s.player_2 THEN 1 ELSE 0 END AS is_win,
+            CASE WHEN s.winner <> s.player_2 THEN 1 ELSE 0 END AS is_loss,
+            COALESCE(s.p2_score, 0)::BIGINT AS pts
+        FROM scoped s
+        WHERE s.player_2 IS NOT NULL
+          AND COALESCE(s.player_2, '') <> ''
+          AND s.player_2 <> s.player_1
+    )
+    SELECT
+        p.uname AS username,
+        COUNT(*)::BIGINT AS matches,
+        SUM(p.is_win)::BIGINT AS wins,
+        SUM(p.is_loss)::BIGINT AS losses,
+        ROUND((SUM(p.is_win)::NUMERIC / NULLIF(COUNT(*), 0)) * 100.0, 2) AS win_rate,
+        SUM(p.pts)::BIGINT AS total_score
+    FROM participants p
+    GROUP BY p.uname
+    ORDER BY wins DESC, total_score DESC, matches DESC;
+END;
+$$ LANGUAGE plpgsql STABLE SECURITY DEFINER;
+
+CREATE OR REPLACE VIEW public.player_standings AS
+SELECT * FROM public.get_standings_by_date_range(NULL, NULL);
 
 -- =======================================================================
 -- VERIFICATION QUERY:

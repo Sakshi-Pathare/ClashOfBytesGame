@@ -993,15 +993,39 @@
       </div>
       <div class="dialog-body">
         <div class="tab-row">
-          <button type="button" class="btn btn-cyan btn-sm" onclick="switchHistoryTab('slots')">Match History Slots</button>
-          <button type="button" class="btn btn-outline-gold btn-sm" onclick="switchHistoryTab('standings')">Player Standings Table</button>
-          <button type="button" class="btn btn-outline-green btn-sm" onclick="openHistoryStandingsModal()">Refresh</button>
+          <button type="button" id="btnTabSlots" class="btn btn-cyan btn-sm" onclick="switchHistoryTab('slots')">Match History Slots</button>
+          <button type="button" id="btnTabStandings" class="btn btn-outline-gold btn-sm" onclick="switchHistoryTab('standings')">Player Standings Table</button>
+          <button type="button" class="btn btn-outline-green btn-sm" onclick="openHistoryStandingsModal(true)">Refresh</button>
+        </div>
+
+        <!-- DATE RANGE & PERIOD FILTER BAR (Applies to both History Slots & Standings) -->
+        <div class="config-section" style="margin-bottom: 10px; padding: 10px 12px;">
+          <div class="config-section-title" style="margin-bottom: 6px;">PERIOD / DATE RANGE FILTER (ALL DATES PRESERVED &bull; RECENT FIRST BY DEFAULT)</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px;">
+            <button type="button" class="btn btn-dark btn-sm" onclick="setHistoryPreset('all')">All Dates</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="setHistoryPreset('today')">Today</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="setHistoryPreset('7d')">Last 7 Days</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="setHistoryPreset('30d')">Last 30 Days</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="setHistoryPreset('month')">This Month</button>
+            <span style="color: var(--border-slate);">|</span>
+            <label style="font-size: 0.78rem; color: var(--text-muted);">From:
+              <input id="historyFromDate" type="date" style="background:#0f172a; color:#f8fafc; border:1px solid #475569; padding:3px 6px;" onchange="applyHistoryFilters()">
+            </label>
+            <label style="font-size: 0.78rem; color: var(--text-muted);">To:
+              <input id="historyToDate" type="date" style="background:#0f172a; color:#f8fafc; border:1px solid #475569; padding:3px 6px;" onchange="applyHistoryFilters()">
+            </label>
+            <button type="button" class="btn btn-outline-cyan btn-sm" onclick="applyHistoryFilters()">Apply Range</button>
+            <button type="button" class="btn btn-outline-pink btn-sm" onclick="setHistoryPreset('all')">Reset</button>
+          </div>
+          <div id="historyRangeSummary" style="font-size: 0.76rem; color: var(--accent-green); font-weight: 700;">
+            Showing all preserved records &bull; Most recent first
+          </div>
         </div>
 
         <div id="tab-slots">
           <div class="search-row" style="justify-content: flex-start; margin-bottom: 8px;">
             <label for="historySearch">&#128269; Search Slots:</label>
-            <input id="historySearch" type="text" placeholder="Filter by player or character..." oninput="filterHistoryTable()">
+            <input id="historySearch" type="text" placeholder="Filter by player or character..." oninput="renderHistoryAndStandings()">
           </div>
           <div class="data-table-wrap">
             <table class="swing-table">
@@ -1255,9 +1279,37 @@
     function saveLocalMatchRecord(record) {
       try {
         const list = getLocalMatches();
-        list.unshift(record);
-        localStorage.setItem('cob_local_matches', JSON.stringify(list.slice(0, 50)));
+        const normalized = {
+          ...record,
+          matchDate: record.matchDate || new Date().toISOString()
+        };
+        list.unshift(normalized);
+        // Preserve ALL dates & records permanently (never truncate older matches)
+        localStorage.setItem('cob_local_matches', JSON.stringify(list));
       } catch {}
+    }
+
+    function toYmd(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getMatchTimestampMs(m) {
+      const raw = m?.matchDate || m?.played_at || '';
+      if (!raw) return 0;
+      const normalized = raw.includes('T') ? raw : raw.replace(' ', 'T') + 'Z';
+      const parsed = Date.parse(normalized);
+      if (!Number.isNaN(parsed)) return parsed;
+      const fallback = Date.parse(raw);
+      return Number.isNaN(fallback) ? 0 : fallback;
+    }
+
+    function formatMatchDisplayDate(raw) {
+      const ms = getMatchTimestampMs({ matchDate: raw });
+      if (!ms) return raw || 'N/A';
+      return new Date(ms).toLocaleString();
     }
 
     function computeRecordForUser(username) {
@@ -1640,6 +1692,7 @@
           document.getElementById('victoryDbStatus').innerText = 'Saving match telemetry...';
           openModal('modal-victory');
 
+          const nowIso = new Date().toISOString();
           const payload = {
             player1UserId: p1User.id || p1User.userId || 1,
             player2UserId: p2User.id || p2User.userId || 2,
@@ -1657,12 +1710,14 @@
             player1RoundsWon: result.winnerPlayerIndex === 1 ? Math.ceil(activeArenaOptions.totalRounds / 2) : 1,
             player2RoundsWon: result.winnerPlayerIndex === 2 ? Math.ceil(activeArenaOptions.totalRounds / 2) : 1,
             matchDurationSeconds: 75,
-            totalRounds: activeArenaOptions.totalRounds
+            totalRounds: activeArenaOptions.totalRounds,
+            arenaTheme: activeArenaOptions.arenaTheme,
+            matchDate: nowIso
           };
 
           const localEntry = {
             matchId: Date.now(),
-            matchDate: new Date().toISOString().replace('T', ' ').slice(0, 19),
+            matchDate: nowIso,
             player1Username: p1User.username,
             player2Username: p2User.username,
             player1Character: p1Char.characterName,
@@ -1673,7 +1728,8 @@
             loserUsername: loserName,
             player1RoundsWon: payload.player1RoundsWon,
             player2RoundsWon: payload.player2RoundsWon,
-            matchDurationSeconds: 75
+            matchDurationSeconds: 75,
+            arenaTheme: activeArenaOptions.arenaTheme
           };
 
           try {
@@ -1719,56 +1775,164 @@
       document.getElementById('btnMute').innerText = muted ? 'Unmute' : 'Mute';
     };
 
-    // HISTORY & STANDINGS MODAL
+    // HISTORY & STANDINGS MODAL (All Dates Preserved, Recent First, Date Range Filters)
+    let serverStandingsCache = [];
+
     window.switchHistoryTab = function(tab) {
       document.getElementById('tab-slots').style.display = tab === 'slots' ? 'block' : 'none';
       document.getElementById('tab-standings').style.display = tab === 'standings' ? 'block' : 'none';
+      document.getElementById('btnTabSlots').className = tab === 'slots' ? 'btn btn-cyan btn-sm' : 'btn btn-outline-gold btn-sm';
+      document.getElementById('btnTabStandings').className = tab === 'standings' ? 'btn btn-cyan btn-sm' : 'btn btn-outline-gold btn-sm';
     };
 
-    window.openHistoryStandingsModal = async function() {
+    window.setHistoryPreset = function(preset) {
+      const fromEl = document.getElementById('historyFromDate');
+      const toEl = document.getElementById('historyToDate');
+      const now = new Date();
+      const todayYmd = toYmd(now);
+
+      if (preset === 'all') {
+        fromEl.value = '';
+        toEl.value = '';
+      } else if (preset === 'today') {
+        fromEl.value = todayYmd;
+        toEl.value = todayYmd;
+      } else if (preset === '7d') {
+        const d = new Date(now);
+        d.setDate(d.getDate() - 6);
+        fromEl.value = toYmd(d);
+        toEl.value = todayYmd;
+      } else if (preset === '30d') {
+        const d = new Date(now);
+        d.setDate(d.getDate() - 29);
+        fromEl.value = toYmd(d);
+        toEl.value = todayYmd;
+      } else if (preset === 'month') {
+        const first = new Date(now.getFullYear(), now.getMonth(), 1);
+        fromEl.value = toYmd(first);
+        toEl.value = todayYmd;
+      }
+      applyHistoryFilters();
+    };
+
+    window.applyHistoryFilters = function() {
+      openHistoryStandingsModal(true);
+    };
+
+    window.openHistoryStandingsModal = async function(keepFilters = false) {
       openModal('modal-history');
+      if (!keepFilters) {
+        const fromEl = document.getElementById('historyFromDate');
+        const toEl = document.getElementById('historyToDate');
+        if (fromEl) fromEl.value = '';
+        if (toEl) toEl.value = '';
+      }
+
+      const fromVal = document.getElementById('historyFromDate')?.value || '';
+      const toVal = document.getElementById('historyToDate')?.value || '';
+      const qs = new URLSearchParams();
+      if (fromVal) qs.set('from', fromVal);
+      if (toVal) qs.set('to', toVal);
+      const qStr = qs.toString() ? `?${qs.toString()}` : '';
+
       let serverMatches = [];
       let serverLb = [];
       try {
-        const [mRes, lRes] = await Promise.all([fetch('/api/matches'), fetch('/api/leaderboard')]);
+        const [mRes, lRes] = await Promise.all([
+          fetch(`/api/matches${qStr}`),
+          fetch(`/api/leaderboard${qStr}`)
+        ]);
         if (mRes.ok) serverMatches = await mRes.json();
         if (lRes.ok) serverLb = await lRes.json();
       } catch {}
 
+      serverStandingsCache = Array.isArray(serverLb) ? serverLb : [];
+
       const seen = new Set();
-      cachedMatchHistory = [...getLocalMatches(), ...(Array.isArray(serverMatches) ? serverMatches : [])].filter((m) => {
-        const k = String(m.matchId);
-        if (seen.has(k)) return false;
-        seen.add(k);
+      cachedMatchHistory = [...getLocalMatches(), ...(Array.isArray(serverMatches) ? serverMatches : [])]
+        .filter((m) => {
+          const k = `${m.matchId}_${m.player1Username}_${m.player2Username}`;
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        })
+        .sort((a, b) => getMatchTimestampMs(b) - getMatchTimestampMs(a));
+
+      renderHistoryAndStandings();
+    };
+
+    window.renderHistoryAndStandings = function() {
+      const fromVal = document.getElementById('historyFromDate')?.value || '';
+      const toVal = document.getElementById('historyToDate')?.value || '';
+      const fromMs = fromVal ? new Date(`${fromVal}T00:00:00`).getTime() : null;
+      const toMs = toVal ? new Date(`${toVal}T23:59:59.999`).getTime() : null;
+
+      const dateScoped = cachedMatchHistory.filter((m) => {
+        const t = getMatchTimestampMs(m);
+        if (fromMs !== null && t < fromMs) return false;
+        if (toMs !== null && t > toMs) return false;
         return true;
       });
-      filterHistoryTable();
 
-      let lb = Array.isArray(serverLb) && serverLb.length > 0 ? serverLb : [];
-      if (lb.length === 0) {
-        const map = new Map();
-        cachedMatchHistory.forEach((m) => {
-          [
-            { name: m.player1Username, score: m.player1Score },
-            { name: m.player2Username, score: m.player2Score }
-          ].forEach((p) => {
-            if (!p.name) return;
-            const cur = map.get(p.name) || { username: p.name, matches: 0, wins: 0, losses: 0, totalScore: 0 };
-            cur.matches += 1;
-            if (m.winnerUsername === p.name) cur.wins += 1;
-            else cur.losses += 1;
-            cur.totalScore += Number(p.score) || 0;
-            map.set(p.name, cur);
-          });
+      const q = (document.getElementById('historySearch')?.value || '').trim().toLowerCase();
+      const rows = !q ? dateScoped : dateScoped.filter((m) =>
+        (m.player1Username || '').toLowerCase().includes(q) ||
+        (m.player2Username || '').toLowerCase().includes(q) ||
+        (m.player1Character || '').toLowerCase().includes(q) ||
+        (m.player2Character || '').toLowerCase().includes(q) ||
+        (m.winnerUsername || '').toLowerCase().includes(q)
+      );
+
+      const periodLabel = (!fromVal && !toVal)
+        ? 'All Dates (No Filter)'
+        : `${fromVal || 'Beginning'} to ${toVal || 'Today'}`;
+      document.getElementById('historyRangeSummary').innerText =
+        `Showing ${rows.length} of ${cachedMatchHistory.length} preserved matches • Period: ${periodLabel} • Most recent on top`;
+
+      const tbody = document.getElementById('historyTableBody');
+      tbody.innerHTML = rows.length === 0
+        ? '<tr><td colspan="9" style="text-align:center;">No match history slots found for this period.</td></tr>'
+        : rows.map((m) => `
+          <tr>
+            <td style="color:var(--accent-cyan); font-weight:700;">#${m.matchId}</td>
+            <td>${formatMatchDisplayDate(m.matchDate)}</td>
+            <td><strong>${m.player1Username}</strong> (${m.player1Character})</td>
+            <td><strong>${m.player2Username}</strong> (${m.player2Character})</td>
+            <td style="color:var(--accent-gold); font-weight:700;">${m.player1Score} - ${m.player2Score}</td>
+            <td>${m.player1RoundsWon || 2} - ${m.player2RoundsWon || 1}</td>
+            <td style="color:var(--accent-green); font-weight:700;">${m.winnerUsername}</td>
+            <td>${m.matchDurationSeconds || 75}s</td>
+            <td><button type="button" class="btn btn-dark btn-sm" onclick="alert('Slot #${m.matchId} Telemetry\\nDate: ${formatMatchDisplayDate(m.matchDate)}\\nWinner: ${m.winnerUsername}\\nP1: ${m.player1Username} (${m.player1Character}) - ${m.player1Score}\\nP2: ${m.player2Username} (${m.player2Character}) - ${m.player2Score}')">View</button></td>
+          </tr>`).join('');
+
+      // Compute Standings for the exact same selected date range (merge server + local matches)
+      const map = new Map();
+      dateScoped.forEach((m) => {
+        [
+          { name: m.player1Username, score: m.player1Score },
+          { name: m.player2Username, score: m.player2Score }
+        ].forEach((p) => {
+          if (!p.name) return;
+          const cur = map.get(p.name) || { username: p.name, matches: 0, wins: 0, losses: 0, totalScore: 0 };
+          cur.matches += 1;
+          if (m.winnerUsername === p.name) cur.wins += 1;
+          else cur.losses += 1;
+          cur.totalScore += Number(p.score) || 0;
+          map.set(p.name, cur);
         });
-        lb = Array.from(map.values())
-          .sort((a, b) => b.wins - a.wins || b.totalScore - a.totalScore)
-          .map((e) => ({ ...e, winRate: e.matches > 0 ? Math.round((e.wins / e.matches) * 10000) / 100 : 0 }));
+      });
+
+      let lb = Array.from(map.values())
+        .sort((a, b) => b.wins - a.wins || b.totalScore - a.totalScore || b.matches - a.matches)
+        .map((e) => ({ ...e, winRate: e.matches > 0 ? Math.round((e.wins / e.matches) * 10000) / 100 : 0 }));
+
+      if (lb.length === 0 && serverStandingsCache.length > 0) {
+        lb = serverStandingsCache;
       }
 
       const lBody = document.getElementById('leaderboardTableBody');
       lBody.innerHTML = lb.length === 0
-        ? '<tr><td colspan="7" style="text-align:center;">No standings recorded yet. Play or simulate a match!</td></tr>'
+        ? '<tr><td colspan="7" style="text-align:center;">No standings recorded for this period yet.</td></tr>'
         : lb.map((item, i) => `
           <tr>
             <td style="color:var(--accent-gold); font-weight:700;">#${i + 1}</td>
@@ -1781,30 +1945,7 @@
           </tr>`).join('');
     };
 
-    window.filterHistoryTable = function() {
-      const q = (document.getElementById('historySearch')?.value || '').trim().toLowerCase();
-      const rows = !q ? cachedMatchHistory : cachedMatchHistory.filter((m) =>
-        (m.player1Username || '').toLowerCase().includes(q) ||
-        (m.player2Username || '').toLowerCase().includes(q) ||
-        (m.player1Character || '').toLowerCase().includes(q) ||
-        (m.player2Character || '').toLowerCase().includes(q)
-      );
-      const tbody = document.getElementById('historyTableBody');
-      tbody.innerHTML = rows.length === 0
-        ? '<tr><td colspan="9" style="text-align:center;">No match history slots found yet.</td></tr>'
-        : rows.map((m) => `
-          <tr>
-            <td style="color:var(--accent-cyan); font-weight:700;">#${m.matchId}</td>
-            <td>${m.matchDate}</td>
-            <td><strong>${m.player1Username}</strong> (${m.player1Character})</td>
-            <td><strong>${m.player2Username}</strong> (${m.player2Character})</td>
-            <td style="color:var(--accent-gold); font-weight:700;">${m.player1Score} - ${m.player2Score}</td>
-            <td>${m.player1RoundsWon || 2} - ${m.player2RoundsWon || 1}</td>
-            <td style="color:var(--accent-green); font-weight:700;">${m.winnerUsername}</td>
-            <td>${m.matchDurationSeconds || 75}s</td>
-            <td><button type="button" class="btn btn-dark btn-sm" onclick="alert('Slot #${m.matchId} Telemetry\\nWinner: ${m.winnerUsername}\\nP1: ${m.player1Username} (${m.player1Character}) - ${m.player1Score}\\nP2: ${m.player2Username} (${m.player2Character}) - ${m.player2Score}')">View</button></td>
-          </tr>`).join('');
-    };
+    window.filterHistoryTable = window.renderHistoryAndStandings;
 
     // SYLLABUS + CG LAB + TESTS + FIFO SIMULATION
     window.openSyllabusModal = function() {
@@ -1864,9 +2005,10 @@
       const winner = p1Hp >= p2Hp ? p1User.username : p2User.username;
       const loser = winner === p1User.username ? p2User.username : p1User.username;
       lines.push('', `SIMULATION COMPLETE -> WINNER: ${winner} (${p1Score} vs ${p2Score})`);
-      saveLocalMatchRecord({
+      const simIso = new Date().toISOString();
+      const simRecord = {
         matchId: Date.now(),
-        matchDate: new Date().toISOString().replace('T', ' ').slice(0, 19),
+        matchDate: simIso,
         player1Username: p1User.username,
         player2Username: p2User.username,
         player1Character: p1Char.characterName,
@@ -1878,7 +2020,33 @@
         player1RoundsWon: p1Hp >= p2Hp ? 2 : 1,
         player2RoundsWon: p2Hp > p1Hp ? 2 : 1,
         matchDurationSeconds: 42
-      });
+      };
+      saveLocalMatchRecord(simRecord);
+      fetch('/api/matches', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(p1Token ? { Authorization: 'Bearer ' + p1Token } : {}),
+          ...(p2Token ? { 'X-Player2-Authorization': 'Bearer ' + p2Token } : {})
+        },
+        body: JSON.stringify({
+          player1UserId: p1User.id || p1User.userId || 1,
+          player2UserId: p2User.id || p2User.userId || 2,
+          player1Username: p1User.username,
+          player2Username: p2User.username,
+          player1Character: p1Char.characterName,
+          player2Character: p2Char.characterName,
+          player1CharacterId: p1Char.characterId,
+          player2CharacterId: p2Char.characterId,
+          player1FinalScore: p1Score,
+          player2FinalScore: p2Score,
+          player1RoundsWon: simRecord.player1RoundsWon,
+          player2RoundsWon: simRecord.player2RoundsWon,
+          matchDurationSeconds: 42,
+          totalRounds: 3,
+          matchDate: simIso
+        })
+      }).catch(() => {});
       refreshLauncherHeader();
       out.innerText = lines.join('\n');
     };
