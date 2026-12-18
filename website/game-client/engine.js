@@ -290,211 +290,549 @@ export class ClashGameEngine {
   }
 
   renderArena(ctx, w, h) {
-    // Cyber Sky Gradient
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, ARENA.GROUND_Y);
-    skyGrad.addColorStop(0, '#040711');
-    skyGrad.addColorStop(0.65, '#0b1329');
-    skyGrad.addColorStop(1, '#1e1b4b');
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, w, ARENA.GROUND_Y);
+    const floorTop = ARENA.GROUND_Y - 22; // 438
+    const time = performance.now() / 1000;
 
-    // Neon Skyline Silhouettes
-    ctx.fillStyle = '#090d1a';
-    ctx.fillRect(80, 160, 90, 280);
-    ctx.fillRect(200, 220, 130, 220);
-    ctx.fillRect(360, 140, 110, 300);
-    ctx.fillRect(520, 180, 140, 260);
-    ctx.fillRect(700, 120, 120, 320);
-    ctx.fillRect(840, 240, 80, 200);
+    // 1. Dark Gothic Hall Wall Backdrop (Deep Indigo & Midnight Violet)
+    const wallGrad = ctx.createLinearGradient(0, 0, 0, floorTop);
+    wallGrad.addColorStop(0, '#07050c');
+    wallGrad.addColorStop(0.55, '#0c091a');
+    wallGrad.addColorStop(1, '#120f24');
+    ctx.fillStyle = wallGrad;
+    ctx.fillRect(0, 0, w, floorTop);
 
-    // Skyline Neon Window Accents
-    ctx.fillStyle = 'rgba(0, 229, 255, 0.25)';
-    for (let bx = 90; bx < 880; bx += 70) {
-      for (let by = 200; by < 400; by += 45) {
-        if ((bx + by) % 3 === 0) {
-          ctx.fillRect(bx, by, 8, 14);
-        }
+    // 2. Three High Gothic Arched Stained Glass Windows + Volumetric Moonlight
+    const winX = [180, 480, 780];
+    winX.forEach((wx) => {
+      const winTop = 50;
+      const winW = 112;
+      const winH = 225;
+
+      // Stone window frame
+      ctx.fillStyle = '#2b2636';
+      ctx.fillRect(wx - winW / 2 - 6, winTop, winW + 12, winH + 6);
+      ctx.strokeStyle = '#57506b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(wx - winW / 2 - 6, winTop, winW + 12, winH + 6);
+
+      // Arched top stone peak
+      ctx.beginPath();
+      ctx.moveTo(wx - winW / 2 - 6, winTop);
+      ctx.lineTo(wx, winTop - 26);
+      ctx.lineTo(wx + winW / 2 + 6, winTop);
+      ctx.closePath();
+      ctx.fillStyle = '#2b2636';
+      ctx.fill();
+      ctx.stroke();
+
+      // Night sky stained glass gradient
+      const glassGrad = ctx.createLinearGradient(wx, winTop - 20, wx, winTop + winH);
+      glassGrad.addColorStop(0, '#263873');
+      glassGrad.addColorStop(1, '#0d1433');
+      ctx.fillStyle = glassGrad;
+      ctx.fillRect(wx - winW / 2, winTop + 4, winW, winH - 4);
+      ctx.beginPath();
+      ctx.moveTo(wx - winW / 2, winTop + 4);
+      ctx.lineTo(wx, winTop - 18);
+      ctx.lineTo(wx + winW / 2, winTop + 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Leaded lattice mullions
+      ctx.strokeStyle = '#3f4759';
+      ctx.lineWidth = 1.5;
+      for (let row = 1; row <= 5; row++) {
+        const my = winTop + row * 38;
+        ctx.beginPath();
+        ctx.moveTo(wx - winW / 2, my);
+        ctx.lineTo(wx + winW / 2, my);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(wx, winTop - 16);
+      ctx.lineTo(wx, winTop + winH);
+      ctx.stroke();
+
+      // Soft volumetric moonlight beam
+      const beamGrad = ctx.createLinearGradient(wx, winTop + 20, wx, floorTop);
+      beamGrad.addColorStop(0, 'rgba(115, 165, 242, 0.11)');
+      beamGrad.addColorStop(1, 'rgba(50, 102, 217, 0.015)');
+      ctx.fillStyle = beamGrad;
+      ctx.beginPath();
+      ctx.moveTo(wx - 34, winTop + 24);
+      ctx.lineTo(wx + 34, winTop + 24);
+      ctx.lineTo(wx + 82, floorTop);
+      ctx.lineTo(wx - 82, floorTop);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // 3. Ornate Classical Oil Paintings in Gilded Gold Baroque Frames
+    [98, 638].forEach((px) => {
+      ctx.fillStyle = '#e0bd40';
+      ctx.fillRect(px, 195, 68, 90);
+      ctx.strokeStyle = '#8c6b1f';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(px, 195, 68, 90);
+
+      const canvasGrad = ctx.createLinearGradient(px + 6, 201, px + 6, 279);
+      canvasGrad.addColorStop(0, '#472e1f');
+      canvasGrad.addColorStop(1, '#1f140f');
+      ctx.fillStyle = canvasGrad;
+      ctx.fillRect(px + 6, 201, 56, 78);
+
+      // Portrait silhouette
+      ctx.fillStyle = '#735238';
+      ctx.fillRect(px + 24, 224, 20, 22);
+      ctx.fillStyle = '#593826';
+      ctx.beginPath();
+      ctx.moveTo(px + 15, 276);
+      ctx.lineTo(px + 53, 276);
+      ctx.lineTo(px + 34, 244);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // 4. Victorian Dark Mahogany Wood Wainscoting along back wall
+    const wainscotGrad = ctx.createLinearGradient(0, floorTop - 68, 0, floorTop);
+    wainscotGrad.addColorStop(0, '#472919');
+    wainscotGrad.addColorStop(1, '#2e1a0f');
+    ctx.fillStyle = wainscotGrad;
+    ctx.fillRect(30, floorTop - 68, w - 60, 68);
+    ctx.fillStyle = '#1f120a';
+    for (let px = 45; px < w - 45; px += 30) {
+      ctx.fillRect(px, floorTop - 64, 2, 62);
+    }
+    ctx.fillStyle = '#d9b840';
+    ctx.fillRect(30, floorTop - 71, w - 60, 4);
+
+    // 5. Carved Stone Fireplace with Animated Roaring Flames & Sparks
+    const fX = 345;
+    const fY = floorTop - 120;
+    ctx.fillStyle = '#403d47';
+    ctx.fillRect(fX, fY, 135, 120);
+    ctx.strokeStyle = '#736b7a';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(fX, fY, 135, 120);
+
+    // Mantel shelf with gold trim
+    ctx.fillStyle = '#595261';
+    ctx.fillRect(fX - 8, fY - 12, 151, 13);
+    ctx.fillStyle = '#d9b840';
+    ctx.fillRect(fX - 6, fY - 4, 147, 3);
+
+    // Dark hearth opening
+    ctx.fillStyle = '#140f14';
+    ctx.fillRect(fX + 18, fY + 34, 98, 86);
+    ctx.beginPath();
+    ctx.moveTo(fX + 18, fY + 34);
+    ctx.lineTo(fX + 67, fY + 18);
+    ctx.lineTo(fX + 116, fY + 34);
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing embers & animated flames
+    ctx.fillStyle = '#f24d0d';
+    ctx.fillRect(fX + 30, floorTop - 12, 75, 11);
+    ctx.fillStyle = '#ffa626';
+    ctx.fillRect(fX + 36, floorTop - 14, 63, 6);
+
+    const f1 = Math.sin(time * 16) * 8;
+    const f2 = Math.sin(time * 22 + 1.5) * 10;
+    const f3 = Math.cos(time * 18 + 0.8) * 7;
+    const drawFlame = (x1, x2, tipX, tipY, color) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x1, floorTop - 10);
+      ctx.lineTo(x2, floorTop - 10);
+      ctx.lineTo(tipX, tipY);
+      ctx.closePath();
+      ctx.fill();
+    };
+    drawFlame(fX + 41, fX + 64, fX + 52 + f1 * 0.25, floorTop - 58 - f1, '#ff400d');
+    drawFlame(fX + 60, fX + 86, fX + 71 + f2 * 0.25, floorTop - 68 - f2, '#ff8c1a');
+    drawFlame(fX + 79, fX + 101, fX + 90 + f3 * 0.25, floorTop - 54 - f3, '#ff590d');
+    drawFlame(fX + 56, fX + 79, fX + 67, floorTop - 44 - f2 * 0.4, '#ffe640');
+
+    // Rising ember sparks
+    ctx.fillStyle = 'rgba(255, 191, 51, 0.85)';
+    for (let sp = 0; sp < 4; sp++) {
+      const progress = ((time * 45 + sp * 22) % 58);
+      const sy = floorTop - 45 - progress;
+      const sx = fX + 64 + Math.sin(sy * 0.1 + sp) * 14;
+      ctx.fillRect(sx, sy, 2.5, 2.5);
+    }
+
+    // 6. Grand Golden Chandeliers with Glowing Candle Flames
+    [270, 690].forEach((cx) => {
+      // Brass chain
+      ctx.strokeStyle = '#bfa640';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, 0);
+      ctx.lineTo(cx, 102);
+      ctx.stroke();
+
+      // Golden curving arms
+      ctx.fillStyle = '#d9b838';
+      ctx.fillRect(cx - 52, 100, 104, 6);
+      ctx.beginPath();
+      ctx.moveTo(cx - 60, 103);
+      ctx.lineTo(cx + 60, 103);
+      ctx.lineTo(cx, 122);
+      ctx.closePath();
+      ctx.fillStyle = '#b3942e';
+      ctx.fill();
+
+      // Warm chandelier bloom
+      const halo = ctx.createRadialGradient(cx, 95, 10, cx, 110, 120);
+      halo.addColorStop(0, 'rgba(255, 217, 89, 0.16)');
+      halo.addColorStop(1, 'rgba(255, 166, 38, 0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(cx - 125, 45, 250, 145);
+
+      // 5 Candles with flickering flames
+      for (let k = -2; k <= 2; k++) {
+        const kx = cx + k * 22;
+        ctx.fillStyle = '#f2f2eb';
+        ctx.fillRect(kx - 2.5, 86, 5, 14);
+        const flicker = Math.sin(time * 20 + k) * 2;
+        ctx.fillStyle = '#ffd940';
+        ctx.beginPath();
+        ctx.moveTo(kx - 3, 86);
+        ctx.lineTo(kx + 3, 86);
+        ctx.lineTo(kx, 74 - flicker);
+        ctx.closePath();
+        ctx.fill();
+      }
+    });
+
+    // 7. Checkered Cyber-Blue / Dark Marble Arena Floor (matches run_gui.bat / clash_of_bytes.exe)
+    const floorGrad = ctx.createLinearGradient(0, floorTop, 0, h);
+    floorGrad.addColorStop(0, '#0c2345');
+    floorGrad.addColorStop(0.3, '#071730');
+    floorGrad.addColorStop(1, '#020612');
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, floorTop, w, h - floorTop);
+
+    // Tile grid & '+' markers matching the C++ textured floor
+    ctx.strokeStyle = 'rgba(56, 152, 236, 0.35)';
+    ctx.lineWidth = 1;
+    const tileStep = 28;
+    for (let tx = 30; tx <= w - 30; tx += tileStep) {
+      ctx.beginPath();
+      ctx.moveTo(tx, floorTop);
+      ctx.lineTo(tx, h);
+      ctx.stroke();
+    }
+    for (let ty = floorTop; ty <= h; ty += 20) {
+      ctx.beginPath();
+      ctx.moveTo(30, ty);
+      ctx.lineTo(w - 30, ty);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(96, 195, 255, 0.45)';
+    for (let tx = 44; tx < w - 40; tx += tileStep) {
+      for (let ty = floorTop + 10; ty < h - 4; ty += 20) {
+        ctx.fillRect(tx - 3, ty, 6, 1.5);
+        ctx.fillRect(tx - 0.75, ty - 2.5, 1.5, 6);
       }
     }
 
-    // Floor Platform
-    const floorGrad = ctx.createLinearGradient(0, ARENA.GROUND_Y, 0, h);
-    floorGrad.addColorStop(0, '#0f172a');
-    floorGrad.addColorStop(1, '#020617');
-    ctx.fillStyle = floorGrad;
-    ctx.fillRect(0, ARENA.GROUND_Y, w, h - ARENA.GROUND_Y);
+    // Gilded & cyber floor trim rail
+    ctx.fillStyle = 'rgba(255, 217, 115, 0.55)';
+    ctx.fillRect(30, floorTop, w - 60, 2.5);
 
-    // Laser Floor Divider
-    ctx.strokeStyle = '#00e5ff';
-    ctx.lineWidth = 2.5;
-    ctx.shadowBlur = 10;
-    ctx.shadowColor = '#00e5ff';
-    ctx.beginPath();
-    ctx.moveTo(0, ARENA.GROUND_Y);
-    ctx.lineTo(w, ARENA.GROUND_Y);
-    ctx.stroke();
+    // 8. Heavy Crimson Velvet Drapes with Golden Tiebacks & Tassels
+    const drawCurtain = (xStart, width, isRight) => {
+      const drapeGrad = ctx.createLinearGradient(xStart, 0, xStart + width, 0);
+      drapeGrad.addColorStop(0, isRight ? '#61080d' : '#940d14');
+      drapeGrad.addColorStop(0.5, '#780a10');
+      drapeGrad.addColorStop(1, isRight ? '#940d14' : '#61080d');
+      ctx.fillStyle = drapeGrad;
+      ctx.fillRect(xStart, 0, width, floorTop);
 
-    // Perspective Cyber Grid Lines on Floor
-    ctx.strokeStyle = 'rgba(0, 229, 255, 0.15)';
-    ctx.lineWidth = 1;
-    ctx.shadowBlur = 0;
-    for (let x = 0; x <= w; x += 60) {
+      ctx.fillStyle = '#47050a';
+      ctx.fillRect(xStart + 14, 0, 9, floorTop);
+      ctx.fillRect(xStart + 38, 0, 10, floorTop);
+      ctx.fillRect(xStart + 60, 0, 9, floorTop);
+
+      // Gold tieback & tassel
+      ctx.fillStyle = '#ebc738';
+      ctx.fillRect(xStart + (isRight ? 0 : 6), 248, width - 6, 6);
+      const tasselX = isRight ? xStart + 16 : xStart + width - 16;
+      ctx.fillStyle = '#f2d140';
       ctx.beginPath();
-      ctx.moveTo(x, ARENA.GROUND_Y);
-      ctx.lineTo(x + (x - w / 2) * 0.7, h);
-      ctx.stroke();
+      ctx.moveTo(tasselX - 7, 254);
+      ctx.lineTo(tasselX + 7, 254);
+      ctx.lineTo(tasselX, 278);
+      ctx.closePath();
+      ctx.fill();
+    };
+    drawCurtain(0, 76, false);
+    drawCurtain(w - 76, 76, true);
+  }
+
+  drawPortraitCard(ctx, characterId, boxX, boxY) {
+    const s = 40;
+    ctx.fillStyle = '#141a2e';
+    ctx.fillRect(boxX, boxY, s, s);
+    ctx.strokeStyle = '#f2c733';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(boxX, boxY, s, s);
+
+    switch (Number(characterId)) {
+      case 1: // Ironclad Warrior (Red Gi, Spiky Hair, Red Headband)
+        ctx.fillStyle = '#eb2929';
+        ctx.fillRect(boxX + 7, boxY + 20, 26, 15);
+        ctx.fillStyle = '#f5c7a6';
+        ctx.fillRect(boxX + 11, boxY + 12, 18, 13);
+        ctx.fillStyle = '#73401f';
+        ctx.fillRect(boxX + 9, boxY + 5, 22, 9);
+        ctx.fillStyle = '#f22626';
+        ctx.fillRect(boxX + 8, boxY + 11, 24, 3);
+        break;
+      case 2: // Blaze Berserker (Obsidian, Horns, Molten Eyes)
+        ctx.fillStyle = '#241a24';
+        ctx.fillRect(boxX + 7, boxY + 20, 26, 15);
+        ctx.fillStyle = '#402e2e';
+        ctx.fillRect(boxX + 11, boxY + 10, 18, 14);
+        ctx.fillStyle = '#d9331a';
+        ctx.fillRect(boxX + 10, boxY + 5, 20, 7);
+        break;
+      case 3: // Shadow Ninja (Green Top, Bronze Skin, Ponytail)
+        ctx.fillStyle = '#38d952';
+        ctx.fillRect(boxX + 7, boxY + 21, 26, 14);
+        ctx.fillStyle = '#db9e73';
+        ctx.fillRect(boxX + 11, boxY + 12, 18, 13);
+        ctx.fillStyle = '#472914';
+        ctx.fillRect(boxX + 9, boxY + 5, 22, 9);
+        break;
+      case 4: // Cyber Brawler (Gunmetal Slate, Cyan Visor)
+        ctx.fillStyle = '#2e3847';
+        ctx.fillRect(boxX + 7, boxY + 20, 26, 15);
+        ctx.fillStyle = '#596680';
+        ctx.fillRect(boxX + 11, boxY + 10, 18, 14);
+        ctx.fillStyle = '#1af2ff';
+        ctx.fillRect(boxX + 9, boxY + 15, 22, 6);
+        break;
+      case 5: // Aura Paladin (Silver Armor, Gold Halo)
+        ctx.fillStyle = '#ccd9eb';
+        ctx.fillRect(boxX + 7, boxY + 20, 26, 15);
+        ctx.fillStyle = '#f5d1b3';
+        ctx.fillRect(boxX + 11, boxY + 11, 18, 13);
+        ctx.fillStyle = '#f2d94d';
+        ctx.fillRect(boxX + 9, boxY + 5, 22, 8);
+        break;
+      default: // Titan Gladiator (Bronze Helm, Crimson Crest)
+        ctx.fillStyle = '#bf7a33';
+        ctx.fillRect(boxX + 7, boxY + 20, 26, 15);
+        ctx.fillStyle = '#e0ad80';
+        ctx.fillRect(boxX + 11, boxY + 12, 18, 13);
+        ctx.fillStyle = '#d92626';
+        ctx.fillRect(boxX + 10, boxY + 5, 20, 8);
+        break;
     }
   }
 
   renderHUD(ctx, w, h) {
     ctx.save();
 
-    const barWidth = 330;
-    const barHeight = 24;
-    const topY = 28;
+    const barWidth = 315;
+    const barHeight = 20;
+    const topY = 34;
 
-    // --- P1 HEALTH BAR (Left to Right) ---
-    // 1. Background Tray
-    ctx.fillStyle = 'rgba(11, 19, 41, 0.9)';
-    ctx.fillRect(60, topY, barWidth, barHeight);
-    ctx.strokeStyle = 'rgba(0, 229, 255, 0.5)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(60, topY, barWidth, barHeight);
+    // 1. Top Arcade Scores
+    ctx.font = 'bold 12px "Orbitron", monospace';
+    ctx.fillStyle = '#f2f2f2';
+    ctx.textAlign = 'left';
+    ctx.fillText(`P1 SCORE: ${String(this.p1.score).padStart(8, '0')}`, 96, 15);
+    ctx.textAlign = 'right';
+    ctx.fillText(`P2 SCORE: ${String(this.p2.score).padStart(8, '0')}`, w - 96, 15);
 
-    // 2. Delayed Damage Catchup Bar (Lag Trail)
-    const p1LagRatio = Math.max(0, this.p1.lagHp / this.p1.maxHp);
-    ctx.fillStyle = '#ff5500'; // Orange damage trail
-    ctx.fillRect(60, topY, barWidth * p1LagRatio, barHeight);
+    // 2. Fighter Names & Win Counters
+    ctx.font = 'bold 13px "Orbitron", sans-serif';
+    ctx.fillStyle = '#fad933';
+    ctx.textAlign = 'left';
+    ctx.fillText(this.p1.name.toUpperCase(), 96, 30);
 
-    // 3. Current Health Fill with Gradient
-    const p1HpRatio = Math.max(0, this.p1.hp / this.p1.maxHp);
-    const p1Grad = ctx.createLinearGradient(60, topY, 60 + barWidth, topY);
-    p1Grad.addColorStop(0, '#ff2a6d');
-    p1Grad.addColorStop(0.4, '#ffcc00');
-    p1Grad.addColorStop(1, '#00ff88');
+    ctx.font = 'bold 11px "Orbitron", monospace';
+    ctx.fillStyle = '#40f273';
+    ctx.textAlign = 'right';
+    ctx.fillText(`[ WINS: ${this.p1.roundsWon} ]`, 96 + barWidth, 30);
+
+    ctx.font = 'bold 11px "Orbitron", monospace';
+    ctx.fillStyle = '#40f273';
+    ctx.textAlign = 'left';
+    const p2BarX = w - 96 - barWidth;
+    ctx.fillText(`[ WINS: ${this.p2.roundsWon} ]`, p2BarX, 30);
+
+    ctx.font = 'bold 13px "Orbitron", sans-serif';
+    ctx.fillStyle = '#fad933';
+    ctx.textAlign = 'right';
+    ctx.fillText(this.p2.name.toUpperCase(), w - 96, 30);
+
+    // 3. Portrait Cards & [L]/[R] Controller Badges
+    this.drawPortraitCard(ctx, this.p1.characterId, 28, 22);
+    this.drawPortraitCard(ctx, this.p2.characterId, w - 68, 22);
+
+    ctx.fillStyle = '#2673f2';
+    ctx.fillRect(72, topY, 18, barHeight);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(72, topY, 18, barHeight);
+    ctx.font = 'bold 12px "Orbitron", sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.fillText('L', 81, topY + 14);
+
+    ctx.fillStyle = '#f24040';
+    ctx.fillRect(w - 90, topY, 18, barHeight);
+    ctx.strokeRect(w - 90, topY, 18, barHeight);
+    ctx.fillText('R', w - 81, topY + 14);
+
+    // 4. Dual Golden-Orange Gouraud Health Bars (draining toward center)
+    const p1HpRatio = Math.max(0, Math.min(1, this.p1.hp / this.p1.maxHp));
+    const p1LagRatio = Math.max(0, Math.min(1, this.p1.lagHp / this.p1.maxHp));
+
+    ctx.fillStyle = '#a61414';
+    ctx.fillRect(96, topY, barWidth, barHeight);
+    ctx.fillStyle = '#ff6600';
+    ctx.fillRect(96 + barWidth * (1 - p1LagRatio), topY, barWidth * p1LagRatio, barHeight);
+    const p1W = barWidth * p1HpRatio;
+    const p1Grad = ctx.createLinearGradient(96, topY, 96, topY + barHeight);
+    p1Grad.addColorStop(0, '#ffe033');
+    p1Grad.addColorStop(1, '#ff8c0d');
     ctx.fillStyle = p1Grad;
-    ctx.fillRect(60, topY, barWidth * p1HpRatio, barHeight);
+    ctx.fillRect(96 + (barWidth - p1W), topY, p1W, barHeight);
+    ctx.strokeStyle = '#f2d940';
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(96, topY, barWidth, barHeight);
 
-    // P1 Portrait Badge
-    ctx.beginPath();
-    ctx.arc(38, topY + barHeight / 2, 22, 0, Math.PI * 2);
-    ctx.fillStyle = '#0b1329';
-    ctx.fill();
-    ctx.strokeStyle = '#00e5ff';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-    ctx.font = 'bold 13px "Orbitron", sans-serif';
-    ctx.fillStyle = '#00e5ff';
+    ctx.font = 'bold 11px "Orbitron", sans-serif';
+    ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
-    ctx.fillText('P1', 38, topY + barHeight / 2 + 5);
+    ctx.fillText(`${Math.round(p1HpRatio * 100)}%`, 96 + barWidth / 2, topY + 14);
 
-    // --- P2 HEALTH BAR (Right to Left) ---
-    const p2StartX = w - 60 - barWidth;
-    ctx.fillStyle = 'rgba(11, 19, 41, 0.9)';
-    ctx.fillRect(p2StartX, topY, barWidth, barHeight);
-    ctx.strokeStyle = 'rgba(255, 42, 109, 0.5)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(p2StartX, topY, barWidth, barHeight);
+    const p2HpRatio = Math.max(0, Math.min(1, this.p2.hp / this.p2.maxHp));
+    const p2LagRatio = Math.max(0, Math.min(1, this.p2.lagHp / this.p2.maxHp));
 
-    // P2 Lag Trail
-    const p2LagRatio = Math.max(0, this.p2.lagHp / this.p2.maxHp);
-    ctx.fillStyle = '#ff5500';
-    ctx.fillRect(p2StartX + barWidth * (1 - p2LagRatio), topY, barWidth * p2LagRatio, barHeight);
-
-    // P2 Current Health Fill
-    const p2HpRatio = Math.max(0, this.p2.hp / this.p2.maxHp);
-    const p2Grad = ctx.createLinearGradient(p2StartX + barWidth, topY, p2StartX, topY);
-    p2Grad.addColorStop(0, '#ff2a6d');
-    p2Grad.addColorStop(0.4, '#ffcc00');
-    p2Grad.addColorStop(1, '#00ff88');
+    ctx.fillStyle = '#a61414';
+    ctx.fillRect(p2BarX, topY, barWidth, barHeight);
+    ctx.fillStyle = '#ff6600';
+    ctx.fillRect(p2BarX, topY, barWidth * p2LagRatio, barHeight);
+    const p2W = barWidth * p2HpRatio;
+    const p2Grad = ctx.createLinearGradient(p2BarX, topY, p2BarX, topY + barHeight);
+    p2Grad.addColorStop(0, '#ffe033');
+    p2Grad.addColorStop(1, '#ff8c0d');
     ctx.fillStyle = p2Grad;
-    ctx.fillRect(p2StartX + barWidth * (1 - p2HpRatio), topY, barWidth * p2HpRatio, barHeight);
+    ctx.fillRect(p2BarX, topY, p2W, barHeight);
+    ctx.strokeStyle = '#f2d940';
+    ctx.strokeRect(p2BarX, topY, barWidth, barHeight);
 
-    // P2 Portrait Badge
-    ctx.beginPath();
-    ctx.arc(w - 38, topY + barHeight / 2, 22, 0, Math.PI * 2);
-    ctx.fillStyle = '#0b1329';
-    ctx.fill();
-    ctx.strokeStyle = '#ff2a6d';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-    ctx.font = 'bold 13px "Orbitron", sans-serif';
-    ctx.fillStyle = '#ff2a6d';
-    ctx.textAlign = 'center';
-    ctx.fillText('P2', w - 38, topY + barHeight / 2 + 5);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`${Math.round(p2HpRatio * 100)}%`, p2BarX + barWidth / 2, topY + 14);
 
-    // --- CENTER CYBER TIMER ---
-    ctx.fillStyle = '#060913';
-    ctx.fillRect(w / 2 - 38, topY - 10, 76, 48);
-    ctx.strokeStyle = (this.roundTimer <= 10) ? '#ff2a6d' : '#00e5ff';
+    // 5. Central Digital Timer Box
+    ctx.fillStyle = 'rgba(13, 18, 36, 0.96)';
+    ctx.fillRect(w / 2 - 46, 16, 92, 52);
+    ctx.strokeStyle = (this.roundTimer <= 10) ? '#ff2a6d' : '#fad933';
     ctx.lineWidth = 2;
-    ctx.strokeRect(w / 2 - 38, topY - 10, 76, 48);
+    ctx.strokeRect(w / 2 - 46, 16, 92, 52);
 
-    ctx.font = 'bold 28px "Orbitron", sans-serif';
+    ctx.font = 'bold 26px "Orbitron", monospace';
     ctx.textAlign = 'center';
-    ctx.fillStyle = (this.roundTimer <= 10) ? '#ff2a6d' : '#ffffff';
-    ctx.fillText(Math.ceil(this.roundTimer).toString(), w / 2, topY + 25);
+    ctx.fillStyle = (this.roundTimer <= 10) ? '#ff2a6d' : '#ffeb1f';
+    const secStr = String(Math.max(0, Math.ceil(this.roundTimer))).padStart(2, '0');
+    ctx.fillText(secStr, w / 2, 46);
 
-    // --- NAMES & FIGHTER ARCHETYPES ---
-    ctx.font = 'bold 14px "Orbitron", sans-serif';
+    ctx.font = 'bold 11px "Orbitron", sans-serif';
+    ctx.fillStyle = '#fad933';
+    ctx.fillText(`ROUND ${this.roundNumber}`, w / 2, 62);
+
+    // 6. Bottom Arcade Super/Ultra Cards & Telemetry Strip
+    const cardY = h - 68;
+    const cardH = 58;
+    const cardW = 190;
+
+    // P1 Super Card
+    ctx.fillStyle = 'rgba(13, 18, 36, 0.94)';
+    ctx.fillRect(28, cardY, cardW, cardH);
+    ctx.strokeStyle = '#f2bf26';
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(28, cardY, cardW, cardH);
+    ctx.font = 'bold 11px "Orbitron", sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#00e5ff';
-    ctx.fillText(`${this.p1Name} • ${this.p1.name}`, 62, topY - 8);
+    ctx.fillStyle = '#fad933';
+    ctx.fillText('P1', 36, cardY + 15);
+    const p1SuperPct = this.p1.specialCooldownTimer <= 0 ? 100 : Math.max(0, Math.round((1 - this.p1.specialCooldownTimer / this.p1.charConfig.specialCooldown) * 100));
+    ctx.fillStyle = '#33f2ff';
+    ctx.fillText(`SUPER: ${p1SuperPct}%`, 64, cardY + 15);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(36, cardY + 20, cardW - 16, 4);
+    ctx.fillStyle = '#33d9f2';
+    ctx.fillRect(36, cardY + 20, ((cardW - 16) * p1SuperPct) / 100, 4);
+    ctx.font = '10px "Rajdhani", sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`${this.p1Name} • [W/A/D] + [F] ATK / [G] DEF`, 36, cardY + 42);
 
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#ff2a6d';
-    ctx.fillText(`${this.p2Name} • ${this.p2.name}`, w - 62, topY - 8);
+    // P2 Ultra Card
+    const p2CardX = w - 28 - cardW;
+    ctx.fillStyle = 'rgba(13, 18, 36, 0.94)';
+    ctx.fillRect(p2CardX, cardY, cardW, cardH);
+    ctx.strokeStyle = '#33d9ff';
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(p2CardX, cardY, cardW, cardH);
+    ctx.font = 'bold 11px "Orbitron", sans-serif';
+    ctx.fillStyle = '#33f2ff';
+    ctx.fillText('P2', p2CardX + 8, cardY + 15);
+    const p2SuperPct = this.p2.specialCooldownTimer <= 0 ? 100 : Math.max(0, Math.round((1 - this.p2.specialCooldownTimer / this.p2.charConfig.specialCooldown) * 100));
+    ctx.fillStyle = '#f273d9';
+    ctx.fillText(`ULTRA: ${p2SuperPct}%`, p2CardX + 36, cardY + 15);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(p2CardX + 8, cardY + 20, cardW - 16, 4);
+    ctx.fillStyle = '#f273d9';
+    ctx.fillRect(p2CardX + 8, cardY + 20, ((cardW - 16) * p2SuperPct) / 100, 4);
+    ctx.font = '10px "Rajdhani", sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`${this.p2Name} • [ARROWS] + [K] ATK / [L] DEF`, p2CardX + 8, cardY + 42);
 
-    // --- ROUND WIN LAMPS (Gold Cyber Diamonds) ---
-    for (let r = 0; r < ARENA.ROUNDS_TO_WIN; r++) {
-      // P1 Win Lamps
-      ctx.beginPath();
-      ctx.arc(68 + r * 22, topY + barHeight + 14, 5.5, 0, Math.PI * 2);
-      ctx.fillStyle = (r < this.p1.roundsWon) ? '#ffcc00' : '#1e293b';
-      ctx.fill();
-      ctx.strokeStyle = '#ffcc00';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
+    // Center Telemetry Bar
+    const stripX = 228;
+    const stripW = w - 456;
+    ctx.fillStyle = 'rgba(10, 13, 20, 0.90)';
+    ctx.fillRect(stripX, h - 46, stripW, 36);
+    ctx.strokeStyle = '#33bfe8';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(stripX, h - 46, stripW, 36);
+    ctx.font = 'bold 10px "Orbitron", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#40f273';
+    ctx.fillText('ARENA: VICTORIAN MANSION GRAND HALL • 60 FPS AABB ENGINE', w / 2, h - 30);
+    ctx.fillStyle = '#f2d933';
+    ctx.font = '10px "Rajdhani", sans-serif';
+    ctx.fillText('P1: [A/D] MOVE • [W] JUMP • [F] ATTACK • [G] DEFENCE  |  P2: [←/→] MOVE • [↑] JUMP • [K] ATTACK • [L] DEFENCE', w / 2, h - 16);
 
-      // P2 Win Lamps
-      ctx.beginPath();
-      ctx.arc(w - 68 - r * 22, topY + barHeight + 14, 5.5, 0, Math.PI * 2);
-      ctx.fillStyle = (r < this.p2.roundsWon) ? '#ffcc00' : '#1e293b';
-      ctx.fill();
-      ctx.strokeStyle = '#ffcc00';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
-
-    // Scores
-    ctx.font = '12px "Rajdhani", sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillText(`SCORE: ${this.p1.score}`, 130, topY + barHeight + 18);
-
-    ctx.textAlign = 'right';
-    ctx.fillText(`SCORE: ${this.p2.score}`, w - 130, topY + barHeight + 18);
-
-    // --- COMBO HIT BANNERS ---
+    // 7. Combo Hit Banners
     if (this.p1.comboCounter >= 2) {
       ctx.save();
-      ctx.font = 'bold 22px "Orbitron", sans-serif';
+      ctx.font = 'bold 20px "Orbitron", sans-serif';
       ctx.fillStyle = '#00e5ff';
-      ctx.shadowBlur = 12;
+      ctx.shadowBlur = 10;
       ctx.shadowColor = '#00e5ff';
       ctx.textAlign = 'left';
-      ctx.fillText(`${this.p1.comboCounter} HITS!`, 70, topY + 80);
+      ctx.fillText(`${this.p1.comboCounter} HITS!`, 96, 86);
       ctx.restore();
     }
 
     if (this.p2.comboCounter >= 2) {
       ctx.save();
-      ctx.font = 'bold 22px "Orbitron", sans-serif';
+      ctx.font = 'bold 20px "Orbitron", sans-serif';
       ctx.fillStyle = '#ff2a6d';
-      ctx.shadowBlur = 12;
+      ctx.shadowBlur = 10;
       ctx.shadowColor = '#ff2a6d';
       ctx.textAlign = 'right';
-      ctx.fillText(`${this.p2.comboCounter} HITS!`, w - 70, topY + 80);
+      ctx.fillText(`${this.p2.comboCounter} HITS!`, w - 96, 86);
       ctx.restore();
     }
 
