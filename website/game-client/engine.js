@@ -10,7 +10,13 @@ import { ParticleSystem } from './particles.js';
 import { sounds } from './audio.js';
 
 export class ClashGameEngine {
-  constructor(canvas, p1Config = { id: 4, name: 'Cyber Brawler' }, p2Config = { id: 3, name: 'Shadow Ninja' }, onMatchEnd = null) {
+  constructor(
+    canvas,
+    p1Config = { id: 4, name: 'Cyber Brawler' },
+    p2Config = { id: 3, name: 'Shadow Ninja' },
+    onMatchEnd = null,
+    options = {}
+  ) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.onMatchEnd = onMatchEnd;
@@ -20,6 +26,14 @@ export class ClashGameEngine {
     this.p1Name = p1Config.name || 'Player 1';
     this.p2Name = p2Config.name || 'Player 2';
 
+    // Match Options (from Launcher / Character Selection)
+    this.arenaTheme = options.arenaTheme || 'MANSION'; // 'MANSION' | 'DOJO' | 'CYBER'
+    this.totalRounds = Number(options.totalRounds || 3);
+    this.roundsToWin = Math.max(1, Math.ceil(this.totalRounds / 2));
+    this.maxRoundSeconds = Number(options.roundSeconds || ARENA.ROUND_TIME_SECONDS);
+    this.tutorialMode = Boolean(options.tutorialMode);
+    this.debugHitboxes = false;
+
     // Entities
     this.p1 = new Fighter(1, this.p1CharId, 220, true);
     this.p2 = new Fighter(2, this.p2CharId, ARENA.WIDTH - 220, false);
@@ -27,9 +41,9 @@ export class ClashGameEngine {
 
     // Round Management
     this.roundNumber = 1;
-    this.roundTimer = ARENA.ROUND_TIME_SECONDS;
+    this.roundTimer = this.maxRoundSeconds;
     this.roundState = 'INTRO'; // 'INTRO', 'FIGHTING', 'ROUND_OVER', 'MATCH_OVER'
-    this.roundStateTimer = 2.0; // 2 seconds intro
+    this.roundStateTimer = 1.6;
     this.roundWinner = null;
     this.matchWinner = null;
     this.roundHistory = [];
@@ -73,8 +87,18 @@ export class ClashGameEngine {
     this.activeKeys.add(e.code);
     this.updateInputs();
 
+    if (!e.repeat) {
+      if (e.code === 'KeyM' || e.code === 'F3') {
+        this.tutorialMode = !this.tutorialMode;
+        e.preventDefault();
+      } else if (e.code === 'F1') {
+        this.debugHitboxes = !this.debugHitboxes;
+        e.preventDefault();
+      }
+    }
+
     // Prevent default browser scrolling and shortcuts for fighting keys
-    const combatKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyK', 'KeyL'];
+    const combatKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyK', 'KeyL', 'F1', 'F3'];
     if (combatKeys.includes(e.code)) {
       e.preventDefault();
     }
@@ -151,11 +175,23 @@ export class ClashGameEngine {
     }
 
     // FIGHTING STATE
-    this.roundTimer = Math.max(0, this.roundTimer - dt);
+    if (this.maxRoundSeconds < 999) {
+      this.roundTimer = Math.max(0, this.roundTimer - dt);
+    }
 
     // Update Entities
     this.p1.update(dt, this.p2, this.p1Input, this.particles, sounds);
     this.p2.update(dt, this.p1, this.p2Input, this.particles, sounds);
+
+    // Sparring HP regeneration in Practice Dojo / Tutorial Mode
+    if (this.arenaTheme === 'DOJO' || this.tutorialMode) {
+      if (this.p1.hp > 0 && this.p1.hp < this.p1.maxHp * 0.4) {
+        this.p1.hp = Math.min(this.p1.maxHp, this.p1.hp + dt * 22);
+      }
+      if (this.p2.hp > 0 && this.p2.hp < this.p2.maxHp * 0.4) {
+        this.p2.hp = Math.min(this.p2.maxHp, this.p2.hp + dt * 22);
+      }
+    }
 
     // Pushbox collision to keep fighters from clipping into each other
     const minDistance = (this.p1.width + this.p2.width) * 0.42;
@@ -176,7 +212,7 @@ export class ClashGameEngine {
     this.checkCollisions(this.p2, this.p1);
 
     // Check Round Termination Conditions (HP <= 0 or Timer == 0)
-    if (this.p1.hp <= 0 || this.p2.hp <= 0 || this.roundTimer <= 0) {
+    if (this.p1.hp <= 0 || this.p2.hp <= 0 || (this.maxRoundSeconds < 999 && this.roundTimer <= 0)) {
       this.finishRound();
     }
   }
@@ -225,12 +261,12 @@ export class ClashGameEngine {
     });
 
     // Check Match Win Condition
-    if (this.p1.roundsWon >= ARENA.ROUNDS_TO_WIN) {
+    if (this.p1.roundsWon >= this.roundsToWin) {
       this.matchWinner = 1;
       this.roundState = 'MATCH_OVER';
       sounds.playVictory();
       this.triggerMatchCompletion();
-    } else if (this.p2.roundsWon >= ARENA.ROUNDS_TO_WIN) {
+    } else if (this.p2.roundsWon >= this.roundsToWin) {
       this.matchWinner = 2;
       this.roundState = 'MATCH_OVER';
       sounds.playVictory();
@@ -240,9 +276,9 @@ export class ClashGameEngine {
 
   prepareNextRound() {
     this.roundNumber++;
-    this.roundTimer = ARENA.ROUND_TIME_SECONDS;
+    this.roundTimer = this.maxRoundSeconds;
     this.roundState = 'INTRO';
-    this.roundStateTimer = 2.0;
+    this.roundStateTimer = 1.6;
     this.roundWinner = null;
 
     this.p1.resetForRound(220, true);
@@ -272,12 +308,23 @@ export class ClashGameEngine {
 
     ctx.clearRect(0, 0, w, h);
 
-    // 1. Cyberpunk Arena Backdrop
-    this.renderArena(ctx, w, h);
+    // 1. Arena Backdrop
+    if (this.arenaTheme === 'DOJO') {
+      this.renderDojoArena(ctx, w, h);
+    } else if (this.arenaTheme === 'CYBER') {
+      this.renderCyberArena(ctx, w, h);
+    } else {
+      this.renderArena(ctx, w, h);
+    }
 
     // 2. Entities
     this.p1.draw(ctx);
     this.p2.draw(ctx);
+
+    // Optional AABB Hitbox Outlines ([F1])
+    if (this.debugHitboxes) {
+      this.renderDebugHitboxes(ctx);
+    }
 
     // 3. VFX & Particles
     this.particles.draw(ctx);
@@ -285,8 +332,168 @@ export class ClashGameEngine {
     // 4. Arcade Fighting HUD
     this.renderHUD(ctx, w, h);
 
-    // 5. Round State Banners
+    // 5. Tutorial Mode Cues
+    if (this.tutorialMode) {
+      this.renderTutorialOverlays(ctx, w, h);
+    }
+
+    // 6. Round State Banners
     this.renderBanners(ctx, w, h);
+  }
+
+  renderDebugHitboxes(ctx) {
+    ctx.save();
+    [this.p1, this.p2].forEach((f) => {
+      const hurt = f.getHurtbox();
+      ctx.strokeStyle = '#33f233';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(hurt.x, hurt.y, hurt.w, hurt.h);
+      const hit = f.getHitbox();
+      if (hit) {
+        ctx.strokeStyle = '#ff2a2a';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(hit.x, hit.y, hit.w, hit.h);
+      }
+    });
+    ctx.restore();
+  }
+
+  renderTutorialOverlays(ctx, w, h) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(6, 12, 24, 0.88)';
+    ctx.fillRect(w / 2 - 220, 4, 440, 18);
+    ctx.strokeStyle = '#00ff88';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(w / 2 - 220, 4, 440, 18);
+    ctx.font = 'bold 10px "Orbitron", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#00ff88';
+    ctx.fillText('TUTORIAL PRACTICE MODE | PRESS [M] OR [F3] FOR REAL FIGHT', w / 2, 16);
+
+    const dist = Math.abs(this.p1.x - this.p2.x);
+    const p1Cue = dist > 145 ? 'P1: APPROACH [D]' : 'P1: STRIKE [F] / DEF [G]';
+    const p2Cue = dist > 145 ? 'P2: APPROACH [←]' : 'P2: STRIKE [K] / DEF [L]';
+
+    const drawCue = (x, y, text, color) => {
+      ctx.fillStyle = 'rgba(10, 18, 34, 0.88)';
+      ctx.fillRect(x - 74, y, 148, 18);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(x - 74, y, 148, 18);
+      ctx.font = 'bold 10px "Orbitron", monospace';
+      ctx.fillStyle = color;
+      ctx.fillText(text, x, y + 12);
+    };
+    drawCue(this.p1.x, Math.max(84, this.p1.y - 36), p1Cue, '#00ff88');
+    drawCue(this.p2.x, Math.max(84, this.p2.y - 36), p2Cue, '#33d9ff');
+    ctx.restore();
+  }
+
+  renderDojoArena(ctx, w, h) {
+    const floorTop = ARENA.GROUND_Y - 22;
+    const bg = ctx.createLinearGradient(0, 0, 0, floorTop);
+    bg.addColorStop(0, '#050d14');
+    bg.addColorStop(1, '#0d1f2e');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, floorTop);
+
+    // Shoji wall panels & telemetry banner
+    ctx.fillStyle = 'rgba(10, 25, 41, 0.9)';
+    ctx.fillRect(230, 96, 500, 34);
+    ctx.strokeStyle = '#33d9f2';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(230, 96, 500, 34);
+    const dist = Math.abs(this.p1.x - this.p2.x);
+    ctx.font = 'bold 12px "Orbitron", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#33f2ff';
+    ctx.fillText(`DOJO TELEMETRY | DIST: ${Math.round(dist)} px (${(dist / 60).toFixed(2)}m) | SPARRING REGEN ON`, w / 2, 117);
+
+    // Dojo perspective grid floor (0m to 10m)
+    const floorGrad = ctx.createLinearGradient(0, floorTop, 0, h);
+    floorGrad.addColorStop(0, '#142433');
+    floorGrad.addColorStop(1, '#0a141f');
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, floorTop, w, h - floorTop);
+
+    ctx.strokeStyle = 'rgba(38, 115, 166, 0.55)';
+    ctx.lineWidth = 1;
+    const vpX = w / 2;
+    const vpY = floorTop - 75;
+    for (let gx = 60; gx <= w - 60; gx += 52) {
+      ctx.beginPath();
+      ctx.moveTo(gx, h);
+      ctx.lineTo(vpX + (gx - vpX) * 0.45, vpY);
+      ctx.stroke();
+    }
+    for (let gy = floorTop; gy <= h; gy += 18) {
+      ctx.beginPath();
+      ctx.moveTo(30, gy);
+      ctx.lineTo(w - 30, gy);
+      ctx.stroke();
+    }
+
+    // Meter markers (-5m .. +5m)
+    ctx.font = 'bold 10px "Orbitron", monospace';
+    ctx.textAlign = 'center';
+    for (let m = -5; m <= 5; m++) {
+      const mx = w / 2 + m * 60;
+      ctx.fillStyle = '#33f273';
+      ctx.fillRect(mx - 1, floorTop, 2, 14);
+      ctx.fillText(m === 0 ? '0m' : `${Math.abs(m)}m`, mx, floorTop + 26);
+    }
+
+    // 145px Combat Sweet-Spot Ring
+    const midX = (this.p1.x + this.p2.x) / 2;
+    const inSweet = dist <= 145;
+    ctx.strokeStyle = inSweet ? '#33f273' : '#d93333';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(midX, ARENA.GROUND_Y - 6, 54, 14, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = inSweet ? '#33fa80' : '#d95933';
+    ctx.fillText('145px SWEET SPOT', midX, ARENA.GROUND_Y - 26);
+  }
+
+  renderCyberArena(ctx, w, h) {
+    const floorTop = ARENA.GROUND_Y - 22;
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, floorTop);
+    skyGrad.addColorStop(0, '#040711');
+    skyGrad.addColorStop(0.65, '#0b1329');
+    skyGrad.addColorStop(1, '#1e1b4b');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, w, floorTop);
+
+    ctx.fillStyle = '#090d1a';
+    [[80, 140, 90], [200, 200, 130], [360, 120, 110], [520, 160, 140], [700, 100, 120], [840, 220, 80]].forEach(([bx, by, bw]) => {
+      ctx.fillRect(bx, by, bw, floorTop - by);
+    });
+    ctx.fillStyle = 'rgba(0, 229, 255, 0.25)';
+    for (let bx = 90; bx < 880; bx += 70) {
+      for (let by = 180; by < floorTop - 20; by += 42) {
+        if ((bx + by) % 3 === 0) ctx.fillRect(bx, by, 8, 14);
+      }
+    }
+
+    const floorGrad = ctx.createLinearGradient(0, floorTop, 0, h);
+    floorGrad.addColorStop(0, '#0f172a');
+    floorGrad.addColorStop(1, '#020617');
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, floorTop, w, h - floorTop);
+    ctx.strokeStyle = '#00e5ff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, floorTop);
+    ctx.lineTo(w, floorTop);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(0, 229, 255, 0.16)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= w; x += 60) {
+      ctx.beginPath();
+      ctx.moveTo(x, floorTop);
+      ctx.lineTo(x + (x - w / 2) * 0.7, h);
+      ctx.stroke();
+    }
   }
 
   renderArena(ctx, w, h) {
@@ -743,7 +950,7 @@ export class ClashGameEngine {
     ctx.font = 'bold 26px "Orbitron", monospace';
     ctx.textAlign = 'center';
     ctx.fillStyle = (this.roundTimer <= 10) ? '#ff2a6d' : '#ffeb1f';
-    const secStr = String(Math.max(0, Math.ceil(this.roundTimer))).padStart(2, '0');
+    const secStr = this.maxRoundSeconds >= 999 ? 'INF' : String(Math.max(0, Math.ceil(this.roundTimer))).padStart(2, '0');
     ctx.fillText(secStr, w / 2, 46);
 
     ctx.font = 'bold 11px "Orbitron", sans-serif';
@@ -808,7 +1015,12 @@ export class ClashGameEngine {
     ctx.font = 'bold 10px "Orbitron", monospace';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#40f273';
-    ctx.fillText('ARENA: VICTORIAN MANSION GRAND HALL • 60 FPS AABB ENGINE', w / 2, h - 30);
+    const arenaLabel = this.arenaTheme === 'DOJO'
+      ? 'VIRTUAL PRACTICE DOJO (0m-10m GRID)'
+      : this.arenaTheme === 'CYBER'
+        ? 'CYBERPUNK SCI-FI ARENA'
+        : 'VICTORIAN MANSION GRAND HALL';
+    ctx.fillText(`ARENA: ${arenaLabel} • [M/F3] MODE • [F1] HITBOXES`, w / 2, h - 30);
     ctx.fillStyle = '#f2d933';
     ctx.font = '10px "Rajdhani", sans-serif';
     ctx.fillText('P1: [A/D] MOVE • [W] JUMP • [F] ATTACK • [G] DEFENCE  |  P2: [←/→] MOVE • [↑] JUMP • [K] ATTACK • [L] DEFENCE', w / 2, h - 16);
