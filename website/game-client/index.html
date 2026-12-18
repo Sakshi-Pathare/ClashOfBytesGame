@@ -1284,7 +1284,23 @@
         `CURRENT MATCHUP: [P1: ${p1Char.characterName}] VS [P2: ${p2Char.characterName}] | ARENA: ${arenaName}`;
     }
 
-    // SUPABASE INIT
+    // SUPABASE INIT (with live host reachability check)
+    async function checkSupabaseReachable(url, key) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3000);
+      try {
+        const res = await fetch(`${url}/auth/v1/health`, {
+          headers: { apikey: key },
+          signal: controller.signal
+        });
+        return res.ok || res.status === 401 || res.status === 404;
+      } catch {
+        return false;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function initSupabase() {
       try {
         const resp = await fetch('/api/config?t=' + Date.now());
@@ -1296,33 +1312,40 @@
       } catch {}
 
       const badge = document.getElementById('authModeBadge');
+      let reachable = false;
       if (window.supabase && resolvedSbUrl && resolvedSbKey && !resolvedSbUrl.includes('your-project-ref')) {
-        try {
-          supabaseP1 = window.supabase.createClient(resolvedSbUrl, resolvedSbKey, {
-            auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'cob_p1' }
-          });
-          supabaseP2 = window.supabase.createClient(resolvedSbUrl, resolvedSbKey, {
-            auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'cob_p2' }
-          });
-          isSupabaseActive = true;
-          badge.className = 'status-pill';
-          badge.innerHTML = '&#9679; Supabase: Configured';
-        } catch {
-          isSupabaseActive = false;
-          badge.className = 'status-pill offline';
-          badge.innerHTML = '&#9675; Offline / Demo Mode';
+        reachable = await checkSupabaseReachable(resolvedSbUrl, resolvedSbKey);
+        if (reachable) {
+          try {
+            supabaseP1 = window.supabase.createClient(resolvedSbUrl, resolvedSbKey, {
+              auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'cob_p1' }
+            });
+            supabaseP2 = window.supabase.createClient(resolvedSbUrl, resolvedSbKey, {
+              auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'cob_p2' }
+            });
+            isSupabaseActive = true;
+            badge.className = 'status-pill';
+            badge.innerHTML = '&#9679; Supabase: Connected';
+          } catch {
+            isSupabaseActive = false;
+          }
         }
-      } else {
+      }
+
+      if (!isSupabaseActive) {
         badge.className = 'status-pill offline';
-        badge.innerHTML = '&#9675; Offline / Demo Mode';
+        badge.innerHTML = '&#9675; Local Auth Mode (Cloud Host Unreachable)';
       }
 
       const masked = resolvedSbKey.length > 14 ? resolvedSbKey.slice(0, 12) + '...' + resolvedSbKey.slice(-4) : '***';
       document.getElementById('supabaseInfoBox').innerText =
-        `Supabase Status   : ${isSupabaseActive ? 'CONFIGURED & ACTIVE' : 'LOCAL FALLBACK'}\n` +
-        `Supabase Endpoint : ${resolvedSbUrl}\n` +
-        `Publishable Key   : ${masked}\n` +
-        `Dual Auth Isolation: Enabled (separate P1 & P2 in-memory sessions)`;
+        `Supabase Status    : ${isSupabaseActive ? 'CONNECTED' : 'UNREACHABLE (Using Local Auth Fallback)'}\n` +
+        `Supabase Endpoint  : ${resolvedSbUrl}\n` +
+        `Publishable Key    : ${masked}\n` +
+        `Dual Auth Isolation: Enabled (separate P1 & P2 sessions)\n\n` +
+        (isSupabaseActive
+          ? 'Cloud authentication and match history are active.'
+          : 'Note: The configured Supabase domain could not be resolved.\nTo enable live cloud auth on Vercel, set SUPABASE_URL and\nSUPABASE_PUBLISHABLE_KEY in Vercel -> Project Settings -> Environment Variables.');
     }
 
     function setAuthMsg(playerNum, text, isErr) {
@@ -1331,11 +1354,49 @@
       box.innerText = text;
     }
 
+    function getLocalAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem('cob_local_accounts') || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function handleLocalAuthFallback(playerNum, action, uname, email, pass, reasonNote = '') {
+      const otherToken = playerNum === 1 ? p2Token : p1Token;
+      const otherUser = playerNum === 1 ? p2User : p1User;
+      const key = email.toLowerCase();
+      if (otherToken && otherUser && (otherUser.email.toLowerCase() === key || otherUser.username.toLowerCase() === uname.toLowerCase())) {
+        setAuthMsg(playerNum, 'Player 1 and Player 2 cannot use the same account!', true);
+        return;
+      }
+
+      const accounts = getLocalAccounts();
+      if (action === 'register') {
+        accounts[key] = { id: `local-${key}`, username: uname, email, password: pass };
+        try { localStorage.setItem('cob_local_accounts', JSON.stringify(accounts)); } catch {}
+        applySignedInUser(playerNum, accounts[key].id, uname, email, `local_p${playerNum}_${Date.now()}`, 'Registered (Local)');
+        if (reasonNote) setAuthMsg(playerNum, `${reasonNote} Registered & signed in locally as ${uname}.`, false);
+        return;
+      }
+
+      if (accounts[key] && accounts[key].password !== pass) {
+        setAuthMsg(playerNum, 'Incorrect password for local profile.', true);
+        return;
+      }
+
+      const resolvedName = accounts[key]?.username || uname;
+      const resolvedId = accounts[key]?.id || `local-${key}`;
+      applySignedInUser(playerNum, resolvedId, resolvedName, email, `local_p${playerNum}_${Date.now()}`, 'Signed In (Local)');
+      if (reasonNote) setAuthMsg(playerNum, `${reasonNote} Signed in locally as ${resolvedName}.`, false);
+    }
+
     window.handleAuthAction = async function(playerNum, action) {
       const uname = document.getElementById(`p${playerNum}NameInput`).value.trim();
       const email = document.getElementById(`p${playerNum}EmailInput`).value.trim();
       const pass = document.getElementById(`p${playerNum}PassInput`).value;
       const otherUser = playerNum === 1 ? p2User : p1User;
+      const otherToken = playerNum === 1 ? p2Token : p1Token;
 
       if (!uname || !email || pass.length < 6) {
         setAuthMsg(playerNum, 'Enter username, valid email, and password (min 6 characters).', true);
@@ -1360,7 +1421,7 @@
           } else {
             const { data, error } = await client.auth.signInWithPassword({ email, password: pass });
             if (error) return setAuthMsg(playerNum, error.message, true);
-            if (otherUser && (otherUser.id === data.user.id || otherUser.email.toLowerCase() === email.toLowerCase())) {
+            if (otherToken && otherUser && (otherUser.id === data.user.id || otherUser.email.toLowerCase() === email.toLowerCase())) {
               await client.auth.signOut();
               return setAuthMsg(playerNum, 'Player 1 and Player 2 cannot use the same account!', true);
             }
@@ -1368,10 +1429,15 @@
             applySignedInUser(playerNum, data.user.id, resolvedName, email, data.session.access_token, 'Signed In (Supabase)');
           }
         } catch (err) {
-          setAuthMsg(playerNum, 'Auth error: ' + err.message, true);
+          const msg = (err?.message || '').toLowerCase();
+          if (msg.includes('fetch') || msg.includes('network') || msg.includes('abort')) {
+            handleLocalAuthFallback(playerNum, action, uname, email, pass, 'Cloud Supabase unreachable —');
+          } else {
+            setAuthMsg(playerNum, 'Auth error: ' + err.message, true);
+          }
         }
       } else {
-        applySignedInUser(playerNum, `local-p${playerNum}`, uname, email, `local_p${playerNum}_tok`, 'Active (Local)');
+        handleLocalAuthFallback(playerNum, action, uname, email, pass);
       }
     };
 
