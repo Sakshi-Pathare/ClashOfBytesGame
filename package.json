@@ -1,0 +1,13 @@
+{
+  "name": "clash-of-bytes-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Clash of Bytes 2D Local Multiplayer Fighting Game - Web Platform & Vercel Serverless API",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "node -e \"console.log('Clash of Bytes static web client ready at website/game-client')\""
+  }
+}

@@ -1,0 +1,72 @@
+[
+    {
+        "directory":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated",
+        "command":  "C:/msys64/ucrt64/bin/g++.exe -std=c++17 -O2 -Wall -mwindows -isystem C:/msys64/ucrt64/include/c++/16.1.0 -isystem C:/msys64/ucrt64/include/c++/16.1.0/x86_64-w64-mingw32 -isystem C:/msys64/ucrt64/include/c++/16.1.0/backward -isystem C:/msys64/ucrt64/include -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/2_Programming_Laboratory_DSA\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/3_Computer_Organization_Architecture\" -c \"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/Berserker.cpp\"",
+        "file":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/Berserker.cpp"
+    },
+    {
+        "directory":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated",
+        "command":  "C:/msys64/ucrt64/bin/g++.exe -std=c++17 -O2 -Wall -mwindows -isystem C:/msys64/ucrt64/include/c++/16.1.0 -isystem C:/msys64/ucrt64/include/c++/16.1.0/x86_64-w64-mingw32 -isystem C:/msys64/ucrt64/include/c++/16.1.0/backward -isystem C:/msys64/ucrt64/include -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/2_Programming_Laboratory_DSA\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/3_Computer_Organization_Architecture\" -c \"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/CO1_Prac01_OpenGL_Gouraud_Renderer.cpp\"",
+        "file":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/CO1_Prac01_OpenGL_Gouraud_Renderer.cpp"
+    },
+    {
+        "directory":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated",
+        "command":  "C:/msys64/ucrt64/bin/g++.exe -std=c++17 -O2 -Wall -mwindows -isystem C:/msys64/ucrt64/include/c++/16.1.0 -isystem C:/msys64/ucrt64/include/c++/16.1.0/x86_64-w64-mingw32 -isystem C:/msys64/ucrt64/include/c++/16.1.0/backward -isystem C:/msys64/ucrt64/include -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/2_Programming_Laboratory_DSA\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/3_Computer_Organization_Architecture\" -c \"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/CyberBrawler.cpp\"",
+        "file":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/CyberBrawler.cpp"
+    },
+    {
+        "directory":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated",
+        "command":  "C:/msys64/ucrt64/bin/g++.exe -std=c++17 -O2 -Wall -mwindows -isystem C:/msys64/ucrt64/include/c++/16.1.0 -isystem C:/msys64/ucrt64/include/c++/16.1.0/x86_64-w64-mingw32 -isystem C:/msys64/ucrt64/include/c++/16.1.0/backward -isystem C:/msys64/ucrt64/include -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/2_Programming_Laboratory_DSA\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/3_Computer_Organization_Architecture\" -c \"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/Fighter.cpp\"",
+        "file":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/Fighter.cpp"
+    },
+    {
+        "directory":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated",
+        "command":  "C:/msys64/ucrt64/bin/g++.exe -std=c++17 -O2 -Wall -mwindows -isystem C:/msys64/ucrt64/include/c++/16.1.0 -isystem C:/msys64/ucrt64/include/c++/16.1.0/x86_64-w64-mingw32 -isystem C:/msys64/ucrt64/include/c++/16.1.0/backward -isystem C:/msys64/ucrt64/include -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/2_Programming_Laboratory_DSA\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/3_Computer_Organization_Architecture\" -c \"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/GameMatch.cpp\"",
+        "file":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/GameMatch.cpp"
+    },
+    {
+        "directory":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated",
+        "command":  "C:/msys64/ucrt64/bin/g++.exe -std=c++17 -O2 -Wall -mwindows -isystem C:/msys64/ucrt64/include/c++/16.1.0 -isystem C:/msys64/ucrt64/include/c++/16.1.0/x86_64-w64-mingw32 -isystem C:/msys64/ucrt64/include/c++/16.1.0/backward -isystem C:/msys64/ucrt64/include -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/2_Programming_Laboratory_DSA\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/3_Computer_Organization_Architecture\" -c \"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/Gladiator.cpp\"",
+        "file":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/Gladiator.cpp"
+    },
+    {
+        "directory":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated",
+        "command":  "C:/msys64/ucrt64/bin/g++.exe -std=c++17 -O2 -Wall -mwindows -isystem C:/msys64/ucrt64/include/c++/16.1.0 -isystem C:/msys64/ucrt64/include/c++/16.1.0/x86_64-w64-mingw32 -isystem C:/msys64/ucrt64/include/c++/16.1.0/backward -isystem C:/msys64/ucrt64/include -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/2_Programming_Laboratory_DSA\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/3_Computer_Organization_Architecture\" -c \"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/InputManager.cpp\"",
+        "file":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/InputManager.cpp"
+    },
+    {
+        "directory":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated",
+        "command":  "C:/msys64/ucrt64/bin/g++.exe -std=c++17 -O2 -Wall -mwindows -isystem C:/msys64/ucrt64/include/c++/16.1.0 -isystem C:/msys64/ucrt64/include/c++/16.1.0/x86_64-w64-mingw32 -isystem C:/msys64/ucrt64/include/c++/16.1.0/backward -isystem C:/msys64/ucrt64/include -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/2_Programming_Laboratory_DSA\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/3_Computer_Organization_Architecture\" -c \"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/main.cpp\"",
+        "file":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/main.cpp"
+    },
+    {
+        "directory":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated",
+        "command":  "C:/msys64/ucrt64/bin/g++.exe -std=c++17 -O2 -Wall -mwindows -isystem C:/msys64/ucrt64/include/c++/16.1.0 -isystem C:/msys64/ucrt64/include/c++/16.1.0/x86_64-w64-mingw32 -isystem C:/msys64/ucrt64/include/c++/16.1.0/backward -isystem C:/msys64/ucrt64/include -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/2_Programming_Laboratory_DSA\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/3_Computer_Organization_Architecture\" -c \"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/Ninja.cpp\"",
+        "file":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/Ninja.cpp"
+    },
+    {
+        "directory":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated",
+        "command":  "C:/msys64/ucrt64/bin/g++.exe -std=c++17 -O2 -Wall -mwindows -isystem C:/msys64/ucrt64/include/c++/16.1.0 -isystem C:/msys64/ucrt64/include/c++/16.1.0/x86_64-w64-mingw32 -isystem C:/msys64/ucrt64/include/c++/16.1.0/backward -isystem C:/msys64/ucrt64/include -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/2_Programming_Laboratory_DSA\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/3_Computer_Organization_Architecture\" -c \"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/OpenGL_Window.cpp\"",
+        "file":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/OpenGL_Window.cpp"
+    },
+    {
+        "directory":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated",
+        "command":  "C:/msys64/ucrt64/bin/g++.exe -std=c++17 -O2 -Wall -mwindows -isystem C:/msys64/ucrt64/include/c++/16.1.0 -isystem C:/msys64/ucrt64/include/c++/16.1.0/x86_64-w64-mingw32 -isystem C:/msys64/ucrt64/include/c++/16.1.0/backward -isystem C:/msys64/ucrt64/include -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/2_Programming_Laboratory_DSA\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/3_Computer_Organization_Architecture\" -c \"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/Paladin.cpp\"",
+        "file":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/Paladin.cpp"
+    },
+    {
+        "directory":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated",
+        "command":  "C:/msys64/ucrt64/bin/g++.exe -std=c++17 -O2 -Wall -mwindows -isystem C:/msys64/ucrt64/include/c++/16.1.0 -isystem C:/msys64/ucrt64/include/c++/16.1.0/x86_64-w64-mingw32 -isystem C:/msys64/ucrt64/include/c++/16.1.0/backward -isystem C:/msys64/ucrt64/include -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/2_Programming_Laboratory_DSA\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/3_Computer_Organization_Architecture\" -c \"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/Warrior.cpp\"",
+        "file":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics/Warrior.cpp"
+    },
+    {
+        "directory":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated",
+        "command":  "C:/msys64/ucrt64/bin/g++.exe -std=c++17 -O2 -Wall -mwindows -isystem C:/msys64/ucrt64/include/c++/16.1.0 -isystem C:/msys64/ucrt64/include/c++/16.1.0/x86_64-w64-mingw32 -isystem C:/msys64/ucrt64/include/c++/16.1.0/backward -isystem C:/msys64/ucrt64/include -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/2_Programming_Laboratory_DSA\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/3_Computer_Organization_Architecture\" -c \"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/2_Programming_Laboratory_DSA/CO1_to_CO3_DSAManager.cpp\"",
+        "file":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/2_Programming_Laboratory_DSA/CO1_to_CO3_DSAManager.cpp"
+    },
+    {
+        "directory":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated",
+        "command":  "C:/msys64/ucrt64/bin/g++.exe -std=c++17 -O2 -Wall -mwindows -isystem C:/msys64/ucrt64/include/c++/16.1.0 -isystem C:/msys64/ucrt64/include/c++/16.1.0/x86_64-w64-mingw32 -isystem C:/msys64/ucrt64/include/c++/16.1.0/backward -isystem C:/msys64/ucrt64/include -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/1_Computer_Graphics\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/2_Programming_Laboratory_DSA\" -I\"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/3_Computer_Organization_Architecture\" -c \"c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/3_Computer_Organization_Architecture/CO1_to_CO4_COAManager.cpp\"",
+        "file":  "c:/Users/Sakshi Pathare/Downloads/clash_of_bytes_milestone1_task3_updated/3_Computer_Organization_Architecture/CO1_to_CO4_COAManager.cpp"
+    }
+]

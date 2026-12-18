@@ -1,0 +1,32 @@
+# Portable JDK & compiled binaries (exceed GitHub 100MB file limit; rebuilt via build.bat)
+jdk/
+*.exe
+
+# Dependencies & build outputs
+node_modules/
+dist/
+.vercel/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# IDE & compiler caches
+.cache/
+*.log
+server.log
+server_error.log
+
+# Compiled artifacts (keep source; ignore transient outputs)
+website/backend/target/
+website/backend/bin/
+4_Object_Oriented_Programming_Java/bin/
+*.class
+*.o
+*.obj
+java_sources.txt
+
+# OS files
+.DS_Store
+Thumbs.db

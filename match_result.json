@@ -1,0 +1,16 @@
+{
+  "player_1": "roti",
+  "p1_fighter": "ELENA",
+  "player_2": "Atharva",
+  "p2_fighter": "CYBER BRAWLER",
+  "score": "0 - 2",
+  "winner": "Atharva (CYBER BRAWLER)",
+  "outcome": "Atharva WON",
+  "p1_rounds": 0,
+  "p2_rounds": 2,
+  "winner_code": 2,
+  "result": "LOSS",
+  "damage_p1": 5,
+  "damage_p2": 0,
+  "timestamp": 1795160883
+}

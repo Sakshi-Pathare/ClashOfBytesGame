@@ -1,0 +1,33 @@
+{
+  "C_Cpp.default.compilerPath": "C:/msys64/ucrt64/bin/g++.exe",
+  "C_Cpp.default.cppStandard": "c++17",
+  "C_Cpp.default.cStandard": "c17",
+  "C_Cpp.default.intelliSenseMode": "windows-gcc-x64",
+  "C_Cpp.default.compileCommands": "${workspaceFolder}/compile_commands.json",
+  "C_Cpp.default.includePath": [
+    "${workspaceFolder}/**",
+    "${workspaceFolder}/1_Computer_Graphics",
+    "${workspaceFolder}/2_Programming_Laboratory_DSA",
+    "${workspaceFolder}/3_Computer_Organization_Architecture",
+    "C:/msys64/ucrt64/include/**",
+    "C:/msys64/ucrt64/include/c++/16.1.0/**",
+    "C:/msys64/ucrt64/include/c++/16.1.0/x86_64-w64-mingw32"
+  ],
+  "java.configuration.runtimes": [
+    {
+      "name": "JavaSE-21",
+      "path": "${workspaceFolder}/jdk",
+      "default": true
+    }
+  ],
+  "java.project.sourcePaths": ["4_Object_Oriented_Programming_Java"],
+  "java.project.outputPath": "4_Object_Oriented_Programming_Java/bin",
+  "java.project.referencedLibraries": [
+    "4_Object_Oriented_Programming_Java/lib/**/*.jar"
+  ],
+  "code-runner.clearPreviousOutput": true,
+  "code-runner.saveFileBeforeRun": true,
+  "code-runner.executorMap": {
+    "java": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}/scripts/run_java_file.ps1\" -FilePath \"$fullFileName\""
+  }
+}
